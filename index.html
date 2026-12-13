@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>英検2級 単語アプリ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--main:#2f63d8;--soft:#e5ebf9;--text:#1c2233;--sub:#5d667d;--line:#dde2ee;--ok:#16834c;--okbg:#e3f6ec;--ng:#c9362c;--ngbg:#fdeae8;--warn:#a76a00}
+@media (prefers-color-scheme:dark){:root{--bg:#12151d;--card:#1c212c;--main:#5b8cf5;--soft:#273048;--text:#e8ebf3;--sub:#9aa3b8;--line:#303746;--ok:#4ccb8a;--okbg:#17352a;--ng:#ff8279;--ngbg:#3d2325;--warn:#f0b64a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.hin{max-width:680px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:8px}
+.hin h1{font-size:17px;margin:0;flex:1}
+nav button{border:0;background:none;padding:7px 12px;border-radius:8px;color:var(--sub);font-size:14px}
+nav button.on{background:var(--soft);color:var(--main);font-weight:bold}
+main{max-width:680px;margin:0 auto;padding:12px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:12px}
+.center{text-align:center}
+h2{font-size:15px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.3}.stats span{font-size:12px;color:var(--sub)}
+.meter{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--soft);margin:14px 0 6px}
+.meter i{display:block}.meter .m{background:var(--ok)}.meter .l{background:var(--warn)}
+.small{font-size:12.5px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-size:14px}
+.chips button.on{background:var(--main);border-color:var(--main);color:#fff}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.modes button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;text-align:left}
+.modes button:hover:not(:disabled){border-color:var(--main)}
+.modes b{display:block;font-size:16px}.modes span{font-size:12.5px;color:var(--sub)}
+.btn{border:0;border-radius:10px;background:var(--main);color:#fff;padding:10px 18px;margin:4px}
+.btn.sub{background:var(--soft);color:var(--text)}
+.btn.ok{background:#16834c}.btn.ng{background:#c9362c}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top .bar{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.top .bar i{display:block;height:100%;background:var(--main);transition:width .25s}
+.word{font-size:clamp(30px,10vw,46px);font-weight:bold;overflow-wrap:anywhere}
+.ipa{font-family:"Segoe UI","Lucida Sans Unicode",sans-serif;color:var(--sub);font-size:17px}
+.pos{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12px;color:var(--sub)}
+.mean{font-size:24px;font-weight:bold;color:var(--main);margin:8px 0}
+.ex{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;text-align:left}
+.ex p{margin:2px 0}.ex .en{font-size:17px}mark{background:none;color:var(--main);font-weight:bold}
+.opts button{display:flex;gap:10px;align-items:center;width:100%;margin:8px 0;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:17px;text-align:left}
+.opts button:disabled{opacity:1}
+.opts kbd{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:5px;padding:0 6px}
+.opts .right{border-color:var(--ok);background:var(--okbg)}
+.opts .wrong{border-color:var(--ng);background:var(--ngbg)}
+.msg{font-weight:bold;min-height:24px;margin:6px 0;text-align:center}
+.good{color:var(--ok)}.bad{color:var(--ng)}.mid{color:var(--warn)}
+input[type=text],input[type=search]{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:20px;text-align:center}
+input[type=search]{font-size:15px;text-align:left}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row .info{flex:1;min-width:0}.row .info b{font-size:17px;margin-right:6px}
+.icon{border:0;background:var(--soft);border-radius:50%;width:40px;height:40px;flex:none}
+.tag{font-size:11.5px;border-radius:6px;padding:2px 8px;border:0;background:var(--soft);color:var(--sub);flex:none;min-width:64px}
+.tag.m{background:var(--okbg);color:var(--ok)}.tag.l{color:var(--warn)}.tag.w{background:var(--ngbg);color:var(--ng)}
+.hidden{display:none!important}
+#audio{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:auto;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:13px;box-shadow:0 2px 8px #0003;z-index:10}
+#audio.bad{background:var(--ngbg);color:var(--ng)}
+#audio:empty{display:none}
+@media (max-width:420px){.hin h1{font-size:14px}nav button{padding:6px 8px;font-size:13px}.stats b{font-size:20px}}
+@media (hover:none){kbd,.keys{display:none}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <h1>📘 2級 単語</h1>
+  <nav aria-label="メニュー">
+    <button data-p="home">学習</button>
+    <button data-p="list">単語一覧</button>
+    <button data-p="settings">設定</button>
+  </nav>
+</div></header>
+<main id="view"></main>
+<div id="audio" role="status"></div>
+
+<script>
+// [単語, 品詞, 発音記号(米), 意味, 例文, 例文の訳]
+const DATA = [
+["abandon","動","əˈbændən","見捨てる・放棄する","They had to abandon the car in the snow.","彼らは雪の中で車を乗り捨てねばならなかった。"],
+["absorb","動","əbˈzɔːrb","吸収する","This cloth absorbs water well.","この布はよく水を吸う。"],
+["accompany","動","əˈkʌmpəni","同行する","Children must be accompanied by an adult.","子どもは大人の同伴が必要だ。"],
+["accomplish","動","əˈkɑːmplɪʃ","成し遂げる","We accomplished our mission.","私たちは任務を成し遂げた。"],
+["accumulate","動","əˈkjuːmjəleɪt","蓄積する","Snow accumulated on the roof.","屋根に雪が積もった。"],
+["acquire","動","əˈkwaɪər","習得する・獲得する","Children acquire language quickly.","子どもは言語を素早く身につける。"],
+["adapt","動","əˈdæpt","適応する","He adapted to life in London.","彼はロンドンの生活に適応した。"],
+["adjust","動","əˈdʒʌst","調整する","Please adjust the height of your chair.","いすの高さを調整してください。"],
+["adopt","動","əˈdɑːpt","採用する・養子にする","The school adopted a new rule.","学校は新しい規則を採用した。"],
+["affect","動","əˈfɛkt","影響を与える","The weather affects our mood.","天気は私たちの気分に影響する。"],
+["allocate","動","ˈæləkeɪt","割り当てる","They allocated more money to schools.","彼らは学校により多くの予算を割り当てた。"],
+["alter","動","ˈɔːltər","変える","We had to alter our plans.","私たちは計画を変えねばならなかった。"],
+["amuse","動","əˈmjuːz","楽しませる","His jokes amused everyone.","彼の冗談は皆を楽しませた。"],
+["analyze","動","ˈænəlaɪz","分析する","The team analyzed the data.","チームはそのデータを分析した。"],
+["anticipate","動","ænˈtɪsəpeɪt","予期する","We anticipate a large crowd.","大勢の人出を予想している。"],
+["approve","動","əˈpruːv","承認する","The committee approved the plan.","委員会はその計画を承認した。"],
+["assemble","動","əˈsɛmbəl","組み立てる・集まる","I assembled the desk myself.","私は机を自分で組み立てた。"],
+["assess","動","əˈsɛs","評価する","Teachers assess students' progress.","教師は生徒の進歩を評価する。"],
+["assign","動","əˈsaɪn","割り当てる","She assigned us a new task.","彼女は私たちに新しい仕事を割り当てた。"],
+["associate","動","əˈsoʊʃieɪt","結びつけて考える","I associate summer with fireworks.","夏といえば花火を思い浮かべる。"],
+["assume","動","əˈsuːm","思い込む・仮定する","I assumed you already knew.","君はもう知っていると思っていた。"],
+["assure","動","əˈʃʊr","保証する・請け合う","I assure you that it is safe.","それが安全だと保証します。"],
+["attach","動","əˈtætʃ","添付する・取り付ける","I attached a photo to the email.","メールに写真を添付した。"],
+["attempt","動","əˈtɛmpt","試みる","He attempted to climb the mountain.","彼はその山に登ろうと試みた。"],
+["bear","動","bɛr","耐える","I can't bear this heat.","この暑さには耐えられない。"],
+["beg","動","bɛɡ","懇願する","She begged him to stay.","彼女は彼にいてほしいと懇願した。"],
+["betray","動","bɪˈtreɪ","裏切る","He would never betray his friends.","彼は決して友人を裏切らない。"],
+["bloom","動","bluːm","咲く","The roses bloom in May.","バラは5月に咲く。"],
+["boost","動","buːst","高める・押し上げる","Praise can boost confidence.","ほめ言葉は自信を高めることがある。"],
+["bore","動","bɔːr","退屈させる","His long speech bored us.","彼の長いスピーチは私たちを退屈させた。"],
+["broadcast","動","ˈbrɔːdkæst","放送する","The game will be broadcast live.","その試合は生放送される。"],
+["bully","動","ˈbʊli","いじめる","No one should bully others.","だれも他人をいじめてはいけない。"],
+["bury","動","ˈbɛri","埋める","The dog buried a bone.","犬は骨を埋めた。"],
+["capture","動","ˈkæptʃər","捕らえる","The police captured the thief.","警察は泥棒を捕らえた。"],
+["cast","動","kæst","投げる・(票を)投じる","Citizens cast their votes today.","市民は今日、票を投じる。"],
+["cease","動","siːs","やめる・終わる","The rain finally ceased.","雨はようやくやんだ。"],
+["claim","動","kleɪm","主張する","He claims that he saw a ghost.","彼は幽霊を見たと主張している。"],
+["classify","動","ˈklæsəfaɪ","分類する","Whales are classified as mammals.","クジラは哺乳類に分類される。"],
+["cling","動","klɪŋ","しがみつく","The child clung to his mother.","その子は母親にしがみついた。"],
+["collapse","動","kəˈlæps","崩壊する・倒れる","The old bridge collapsed.","古い橋が崩れ落ちた。"],
+["combine","動","kəmˈbaɪn","組み合わせる","Combine the eggs and sugar.","卵と砂糖を混ぜ合わせなさい。"],
+["commit","動","kəˈmɪt","(罪を)犯す","He committed a serious crime.","彼は重大な罪を犯した。"],
+["compensate","動","ˈkɑːmpənseɪt","補償する・埋め合わせる","The company compensated the victims.","会社は被害者に補償した。"],
+["compose","動","kəmˈpoʊz","作曲する・構成する","He composed music for the film.","彼はその映画の音楽を作曲した。"],
+["conceal","動","kənˈsiːl","隠す","She tried to conceal her anger.","彼女は怒りを隠そうとした。"],
+["conduct","動","kənˈdʌkt","実施する・指揮する","They conducted a survey.","彼らは調査を実施した。"],
+["confess","動","kənˈfɛs","白状する","He confessed that he had lied.","彼はうそをついたと白状した。"],
+["confine","動","kənˈfaɪn","閉じ込める・限定する","The illness confined her to bed.","病気で彼女は寝たきりになった。"],
+["conflict","動","kənˈflɪkt","対立する","His story conflicts with hers.","彼の話は彼女の話と食い違う。"],
+["conform","動","kənˈfɔːrm","従う・一致する","All products conform to safety rules.","全製品は安全基準に適合している。"],
+["confront","動","kənˈfrʌnt","直面する・立ち向かう","We must confront this problem.","私たちはこの問題に立ち向かわねばならない。"],
+["conquer","動","ˈkɑːŋkər","征服する・克服する","She conquered her fear of water.","彼女は水への恐怖を克服した。"],
+["conserve","動","kənˈsɜːrv","保護する・節約する","We should conserve energy.","私たちはエネルギーを節約すべきだ。"],
+["construct","動","kənˈstrʌkt","建設する","They constructed a new stadium.","彼らは新しい競技場を建設した。"],
+["consult","動","kənˈsʌlt","相談する","You should consult a doctor.","医者に相談したほうがよい。"],
+["consume","動","kənˈsuːm","消費する","This car consumes little fuel.","この車はほとんど燃料を消費しない。"],
+["contaminate","動","kənˈtæmɪneɪt","汚染する","The chemicals contaminated the river.","化学物質が川を汚染した。"],
+["contradict","動","ˌkɑːntrəˈdɪkt","矛盾する・反論する","The evidence contradicts his story.","その証拠は彼の話と矛盾する。"],
+["convert","動","kənˈvɜːrt","変換する・改造する","They converted the barn into a house.","彼らは納屋を住宅に改造した。"],
+["convey","動","kənˈveɪ","伝える","Colors can convey emotions.","色は感情を伝えることができる。"],
+["cope","動","koʊp","対処する","She couldn't cope with the stress.","彼女はストレスに対処できなかった。"],
+["correspond","動","ˌkɔːrəˈspɑːnd","一致する・文通する","The numbers don't correspond.","数字が一致しない。"],
+["crawl","動","krɔːl","はう","The baby began to crawl.","赤ちゃんははい始めた。"],
+["cultivate","動","ˈkʌltɪveɪt","耕す・栽培する","Farmers cultivate rice here.","ここでは農家が米を栽培している。"],
+["curse","動","kɜːrs","ののしる・呪う","He cursed his bad luck.","彼は自分の不運を呪った。"],
+["declare","動","dɪˈklɛr","宣言する・申告する","Do you have anything to declare?","申告するものはありますか。"],
+["decline","動","dɪˈklaɪn","減少する・断る","The birth rate continues to decline.","出生率は下がり続けている。"],
+["dedicate","動","ˈdɛdɪkeɪt","捧げる","She dedicated her life to science.","彼女は生涯を科学に捧げた。"],
+["define","動","dɪˈfaɪn","定義する","How do you define success?","成功をどう定義しますか。"],
+["delete","動","dɪˈliːt","削除する","I deleted the file by mistake.","誤ってファイルを削除した。"],
+["deprive","動","dɪˈpraɪv","奪う","The noise deprived me of sleep.","その騒音で私は眠れなかった。"],
+["derive","動","dɪˈraɪv","由来する・引き出す","Many words derive from Latin.","多くの単語はラテン語に由来する。"],
+["descend","動","dɪˈsɛnd","下る","The plane began to descend.","飛行機は降下し始めた。"],
+["deserve","動","dɪˈzɜːrv","値する","You deserve a rest.","あなたは休んで当然だ。"],
+["detect","動","dɪˈtɛkt","探知する","The device detects smoke.","その装置は煙を感知する。"],
+["devise","動","dɪˈvaɪz","考案する","They devised a clever plan.","彼らは巧妙な計画を考案した。"],
+["devote","動","dɪˈvoʊt","(時間などを)充てる","He devotes his weekends to painting.","彼は週末を絵に充てている。"],
+["digest","動","daɪˈdʒɛst","消化する","Milk is hard for him to digest.","彼には牛乳は消化しにくい。"],
+["diminish","動","dɪˈmɪnɪʃ","減る・弱まる","The pain slowly diminished.","痛みは徐々に弱まった。"],
+["dismiss","動","dɪsˈmɪs","解雇する・退ける","The company dismissed two workers.","会社は従業員2人を解雇した。"],
+["dispose","動","dɪˈspoʊz","処分する","Please dispose of the waste properly.","ごみは適切に処分してください。"],
+["dissolve","動","dɪˈzɑːlv","溶ける・溶かす","Sugar dissolves in water.","砂糖は水に溶ける。"],
+["distinguish","動","dɪˈstɪŋɡwɪʃ","区別する","Can you distinguish the twins?","その双子の見分けがつきますか。"],
+["distribute","動","dɪˈstrɪbjuːt","配布する","Volunteers distributed food.","ボランティアが食料を配った。"],
+["dominate","動","ˈdɑːməneɪt","支配する","One company dominates the market.","一社が市場を支配している。"],
+["drain","動","dreɪn","排水する・水を切る","Drain the pasta well.","パスタの水をよく切りなさい。"],
+["drift","動","drɪft","漂う","The boat drifted out to sea.","ボートは沖へ流された。"],
+["drown","動","draʊn","おぼれる","He saved a boy from drowning.","彼は少年がおぼれるのを救った。"],
+["eliminate","動","ɪˈlɪmɪneɪt","取り除く","We should eliminate unnecessary costs.","不要な費用は削るべきだ。"],
+["embrace","動","ɪmˈbreɪs","抱きしめる・受け入れる","She embraced her daughter.","彼女は娘を抱きしめた。"],
+["emerge","動","ɪˈmɜːrdʒ","現れる","The sun emerged from the clouds.","太陽が雲間から現れた。"],
+["emit","動","ɪˈmɪt","排出する・発する","Cars emit harmful gases.","車は有害なガスを排出する。"],
+["emphasize","動","ˈɛmfəsaɪz","強調する","He emphasized the need for rest.","彼は休息の必要性を強調した。"],
+["endanger","動","ɪnˈdeɪndʒər","危険にさらす","Smoking endangers your health.","喫煙は健康を危険にさらす。"],
+["endure","動","ɪnˈdʊr","耐え忍ぶ","They endured a long winter.","彼らは長い冬を耐え忍んだ。"],
+["enforce","動","ɪnˈfɔːrs","施行する","The police enforce the law.","警察は法を執行する。"],
+["engage","動","ɪnˈɡeɪdʒ","従事する・引き込む","She is engaged in medical research.","彼女は医学研究に従事している。"],
+["enhance","動","ɪnˈhæns","高める","Salt enhances the flavor.","塩は風味を高める。"],
+["enroll","動","ɪnˈroʊl","入学する・登録する","I enrolled in a cooking class.","料理教室に申し込んだ。"],
+["ensure","動","ɪnˈʃʊr","確実にする","Please ensure the door is locked.","ドアが施錠されているか確認してください。"],
+["equip","動","ɪˈkwɪp","備え付ける","The rooms are equipped with Wi-Fi.","部屋にはWi-Fiが備わっている。"],
+["erase","動","ɪˈreɪs","消す","He erased the board.","彼は黒板を消した。"],
+["evacuate","動","ɪˈvækjueɪt","避難させる","Residents were evacuated to a school.","住民は学校へ避難させられた。"],
+["evaluate","動","ɪˈvæljueɪt","評価する","We evaluate each proposal carefully.","私たちは各提案を慎重に評価する。"],
+["evaporate","動","ɪˈvæpəreɪt","蒸発する","Water evaporates in the sun.","水は日なたで蒸発する。"],
+["evolve","動","ɪˈvɑːlv","進化する","Birds evolved from dinosaurs.","鳥は恐竜から進化した。"],
+["exaggerate","動","ɪɡˈzædʒəreɪt","誇張する","Don't exaggerate the problem.","問題を大げさに言わないで。"],
+["exceed","動","ɪkˈsiːd","超える","Don't exceed the speed limit.","制限速度を超えてはいけない。"],
+["exclude","動","ɪkˈskluːd","除外する","The price excludes meals.","料金に食事は含まれない。"],
+["execute","動","ˈɛksəkjuːt","実行する","They executed the plan perfectly.","彼らは計画を完璧に実行した。"],
+["exhibit","動","ɪɡˈzɪbɪt","展示する","The museum exhibits old maps.","その博物館は古地図を展示している。"],
+["exploit","動","ɪkˈsplɔɪt","利用する・搾取する","Some firms exploit young workers.","若い労働者を搾取する企業もある。"],
+["export","動","ɪkˈspɔːrt","輸出する","Brazil exports a lot of coffee.","ブラジルは大量のコーヒーを輸出する。"],
+["expose","動","ɪkˈspoʊz","さらす・暴露する","Don't expose your skin to the sun.","肌を日光にさらさないように。"],
+["extend","動","ɪkˈstɛnd","延長する","Can I extend my stay?","滞在を延長できますか。"],
+["extinguish","動","ɪkˈstɪŋɡwɪʃ","(火を)消す","Firefighters extinguished the fire.","消防士が火を消し止めた。"],
+["extract","動","ɪkˈstrækt","抽出する・抜き取る","Oil is extracted from the seeds.","油は種から抽出される。"],
+["facilitate","動","fəˈsɪləteɪt","容易にする","The app facilitates communication.","そのアプリは意思疎通を容易にする。"],
+["fade","動","feɪd","色あせる・薄れる","The colors faded in the sun.","日光で色があせた。"],
+["flee","動","fliː","逃げる","Thousands fled the country.","何千人もが国から逃れた。"],
+["flourish","動","ˈflɜːrɪʃ","繁栄する","Art flourished in that period.","その時代に芸術が栄えた。"],
+["foster","動","ˈfɔːstər","育む","Reading fosters imagination.","読書は想像力を育む。"],
+["fulfill","動","fʊlˈfɪl","果たす・実現する","She fulfilled her dream.","彼女は夢を実現した。"],
+["generate","動","ˈdʒɛnəreɪt","生み出す・発電する","The panels generate electricity.","そのパネルは電気を生み出す。"],
+["grab","動","ɡræb","つかむ","He grabbed my arm.","彼は私の腕をつかんだ。"],
+["grant","動","ɡrænt","与える・認める","They granted her permission.","彼らは彼女に許可を与えた。"],
+["grasp","動","ɡræsp","理解する・握る","I couldn't grasp his meaning.","彼の言いたいことが理解できなかった。"],
+["grieve","動","ɡriːv","深く悲しむ","She is still grieving for her dog.","彼女はまだ愛犬の死を悲しんでいる。"],
+["guarantee","動","ˌɡærənˈtiː","保証する","We guarantee the quality.","品質を保証します。"],
+["hinder","動","ˈhɪndər","妨げる","Bad weather hindered the rescue.","悪天候が救助を妨げた。"],
+["identify","動","aɪˈdɛntəfaɪ","特定する","The police identified the man.","警察はその男の身元を特定した。"],
+["illustrate","動","ˈɪləstreɪt","説明する・挿絵を入れる","Let me illustrate with an example.","例を挙げて説明しましょう。"],
+["imitate","動","ˈɪmɪteɪt","まねる","Parrots can imitate human voices.","オウムは人の声をまねできる。"],
+["imply","動","ɪmˈplaɪ","ほのめかす","His silence implies agreement.","彼の沈黙は同意を意味している。"],
+["impose","動","ɪmˈpoʊz","課す","The government imposed a new tax.","政府は新税を課した。"],
+["inherit","動","ɪnˈhɛrɪt","相続する・受け継ぐ","She inherited her mother's eyes.","彼女は母親の目を受け継いだ。"],
+["inquire","動","ɪnˈkwaɪər","問い合わせる","I inquired about the schedule.","日程について問い合わせた。"],
+["inspect","動","ɪnˈspɛkt","点検する","Workers inspect the machines daily.","作業員は毎日機械を点検する。"],
+["install","動","ɪnˈstɔːl","設置する・インストールする","We installed solar panels.","太陽光パネルを設置した。"],
+["integrate","動","ˈɪntəɡreɪt","統合する・溶け込む","The system integrates all the data.","そのシステムは全データを統合する。"],
+["interfere","動","ˌɪntərˈfɪr","干渉する","Don't interfere in my business.","私のことに口を出さないで。"],
+["interpret","動","ɪnˈtɜːrprət","解釈する・通訳する","She interpreted for the guests.","彼女は客の通訳をした。"],
+["invade","動","ɪnˈveɪd","侵入する・侵略する","Weeds invaded the garden.","雑草が庭に入り込んだ。"],
+["invest","動","ɪnˈvɛst","投資する","He invested in a small company.","彼は小さな会社に投資した。"],
+["isolate","動","ˈaɪsəleɪt","孤立させる","The flood isolated the village.","洪水で村は孤立した。"],
+["justify","動","ˈdʒʌstəfaɪ","正当化する","Nothing can justify violence.","暴力は何があっても正当化できない。"],
+["launch","動","lɔːntʃ","打ち上げる・開始する","They launched a new service.","彼らは新サービスを開始した。"],
+["lean","動","liːn","寄りかかる・傾く","He leaned against the wall.","彼は壁に寄りかかった。"],
+["leak","動","liːk","漏れる","Water is leaking from the pipe.","管から水が漏れている。"],
+["linger","動","ˈlɪŋɡər","長引く・居残る","The smell lingered all day.","においは一日中残った。"],
+["locate","動","ˈloʊkeɪt","位置を突き止める","We couldn't locate the source.","発生源を突き止められなかった。"],
+["loosen","動","ˈluːsən","緩める","He loosened his tie.","彼はネクタイを緩めた。"],
+["manufacture","動","ˌmænjəˈfæktʃər","製造する","The factory manufactures car parts.","その工場は自動車部品を製造する。"],
+["migrate","動","ˈmaɪɡreɪt","移住する・渡る","Swallows migrate south in autumn.","ツバメは秋に南へ渡る。"],
+["minimize","動","ˈmɪnɪmaɪz","最小限にする","We tried to minimize the damage.","被害を最小限にしようと努めた。"],
+["modify","動","ˈmɑːdɪfaɪ","修正する","We modified the design.","私たちは設計を修正した。"],
+["monitor","動","ˈmɑːnɪtər","監視する","Nurses monitor his condition.","看護師が彼の容体を見守る。"],
+["motivate","動","ˈmoʊtɪveɪt","やる気にさせる","Good teachers motivate students.","よい教師は生徒をやる気にさせる。"],
+["multiply","動","ˈmʌltɪplaɪ","増殖する・掛ける","Bacteria multiply quickly.","細菌は急速に増える。"],
+["murmur","動","ˈmɜːrmər","つぶやく","She murmured something in her sleep.","彼女は寝言で何かつぶやいた。"],
+["neglect","動","nɪˈɡlɛkt","怠る・放置する","Don't neglect your health.","健康をおろそかにしてはいけない。"],
+["negotiate","動","nɪˈɡoʊʃieɪt","交渉する","They negotiated a lower price.","彼らは値下げを交渉した。"],
+["nod","動","nɑːd","うなずく","He nodded in agreement.","彼は同意してうなずいた。"],
+["nominate","動","ˈnɑːmɪneɪt","指名する・推薦する","She was nominated for the award.","彼女はその賞にノミネートされた。"],
+["obey","動","oʊˈbeɪ","従う","Drivers must obey traffic rules.","運転者は交通規則に従わねばならない。"],
+["offend","動","əˈfɛnd","感情を害する","I didn't mean to offend you.","気を悪くさせるつもりはなかった。"],
+["omit","動","oʊˈmɪt","省略する","You can omit this word.","この語は省略できる。"],
+["oppress","動","əˈprɛs","抑圧する","The ruler oppressed the people.","その支配者は人々を抑圧した。"],
+["overlook","動","ˌoʊvərˈlʊk","見落とす・見渡す","I overlooked a small error.","小さな誤りを見落とした。"],
+["overtake","動","ˌoʊvərˈteɪk","追い越す","The truck overtook our car.","トラックが私たちの車を追い越した。"],
+["overwhelm","動","ˌoʊvərˈwɛlm","圧倒する","I was overwhelmed by the work.","仕事の多さに圧倒された。"],
+["perceive","動","pərˈsiːv","知覚する・理解する","Dogs perceive sounds we can't hear.","犬は人に聞こえない音を感じ取る。"],
+["persist","動","pərˈsɪst","固執する・続く","If the pain persists, see a doctor.","痛みが続くなら医者に行きなさい。"],
+["possess","動","pəˈzɛs","所有する","He possesses great talent.","彼はすばらしい才能を持っている。"],
+["postpone","動","poʊstˈpoʊn","延期する","The meeting was postponed.","会議は延期された。"],
+["precede","動","prɪˈsiːd","先行する","A flash preceded the thunder.","雷鳴の前に稲光が走った。"],
+["prescribe","動","prɪˈskraɪb","処方する","The doctor prescribed some medicine.","医者は薬を処方した。"],
+["proceed","動","prəˈsiːd","進む・続ける","Please proceed to Gate 5.","5番ゲートへお進みください。"],
+["prohibit","動","proʊˈhɪbɪt","禁止する","Smoking is prohibited here.","ここは禁煙です。"],
+["prolong","動","prəˈlɔːŋ","長引かせる","The treatment prolonged his life.","その治療は彼の命を延ばした。"],
+["prompt","動","prɑːmpt","促す","The news prompted him to act.","その知らせが彼を行動に駆り立てた。"],
+["prosper","動","ˈprɑːspər","繁栄する","The town prospered through trade.","その町は交易で栄えた。"],
+["provoke","動","prəˈvoʊk","怒らせる・引き起こす","His remark provoked a debate.","彼の発言は論争を引き起こした。"],
+["pursue","動","pərˈsuː","追求する","She wants to pursue a career in law.","彼女は法曹の道に進みたい。"],
+["quote","動","kwoʊt","引用する","He often quotes Shakespeare.","彼はよくシェイクスピアを引用する。"],
+["rear","動","rɪr","育てる","They rear sheep on the farm.","彼らは農場で羊を育てている。"],
+["recall","動","rɪˈkɔːl","思い出す・回収する","I can't recall his name.","彼の名前が思い出せない。"],
+["reconcile","動","ˈrɛkənsaɪl","和解させる・両立させる","The two brothers finally reconciled.","兄弟はついに和解した。"],
+["recruit","動","rɪˈkruːt","募集する","We need to recruit new members.","新しい会員を募る必要がある。"],
+["reform","動","rɪˈfɔːrm","改革する","They plan to reform the system.","彼らは制度改革を計画している。"],
+["refrain","動","rɪˈfreɪn","控える","Please refrain from taking photos.","写真撮影はご遠慮ください。"],
+["regard","動","rɪˈɡɑːrd","見なす","We regard him as a hero.","私たちは彼を英雄と見なしている。"],
+["regulate","動","ˈrɛɡjəleɪt","規制する・調節する","The body regulates its temperature.","体は体温を調節する。"],
+["reinforce","動","ˌriːɪnˈfɔːrs","補強する","They reinforced the walls.","彼らは壁を補強した。"],
+["relieve","動","rɪˈliːv","和らげる","This medicine relieves headaches.","この薬は頭痛を和らげる。"],
+["renew","動","rɪˈnuː","更新する","I need to renew my passport.","パスポートを更新する必要がある。"],
+["resemble","動","rɪˈzɛmbəl","似ている","She resembles her grandmother.","彼女は祖母に似ている。"],
+["resent","動","rɪˈzɛnt","憤慨する","He resented being treated like a child.","彼は子ども扱いされて腹を立てた。"],
+["resign","動","rɪˈzaɪn","辞職する","The mayor decided to resign.","市長は辞職を決めた。"],
+["resist","動","rɪˈzɪst","抵抗する・我慢する","I couldn't resist the cake.","ケーキの誘惑に勝てなかった。"],
+["resolve","動","rɪˈzɑːlv","解決する・決意する","We resolved the problem quickly.","私たちは問題をすぐに解決した。"],
+["restore","動","rɪˈstɔːr","修復する・回復する","They restored the old temple.","彼らは古い寺を修復した。"],
+["restrain","動","rɪˈstreɪn","抑える","He couldn't restrain his tears.","彼は涙を抑えられなかった。"],
+["restrict","動","rɪˈstrɪkt","制限する","The law restricts the sale of guns.","法律は銃の販売を制限している。"],
+["retain","動","rɪˈteɪn","保持する","The soil retains water well.","その土は水をよく保つ。"],
+["retrieve","動","rɪˈtriːv","取り戻す","I retrieved my bag from the office.","事務所からかばんを取り戻した。"],
+["revise","動","rɪˈvaɪz","改訂する","She revised her report.","彼女は報告書を修正した。"],
+["revive","動","rɪˈvaɪv","復活させる","They want to revive the old festival.","彼らは古い祭りを復活させたい。"],
+["rob","動","rɑːb","奪う","Two men robbed the bank.","2人の男が銀行を襲った。"],
+["scatter","動","ˈskætər","まき散らす","Toys were scattered on the floor.","おもちゃが床に散らばっていた。"],
+["scold","動","skoʊld","しかる","My mother scolded me for being late.","母は遅刻した私をしかった。"],
+["seek","動","siːk","探し求める","They are seeking a solution.","彼らは解決策を探している。"],
+["seize","動","siːz","つかむ・押収する","Seize every chance you get.","あらゆる機会をつかみなさい。"],
+["settle","動","ˈsɛtəl","解決する・定住する","They settled in Canada.","彼らはカナダに定住した。"],
+["shrink","動","ʃrɪŋk","縮む","This shirt shrank in the wash.","このシャツは洗濯で縮んだ。"],
+["sigh","動","saɪ","ため息をつく","He sighed with relief.","彼は安堵のため息をついた。"],
+["simplify","動","ˈsɪmpləfaɪ","単純化する","We should simplify the rules.","規則を簡単にすべきだ。"],
+["soak","動","soʊk","浸す・ずぶぬれにする","Soak the beans overnight.","豆を一晩水に浸しなさい。"],
+["sob","動","sɑːb","すすり泣く","The girl sobbed quietly.","少女は静かにすすり泣いた。"],
+["specialize","動","ˈspɛʃəlaɪz","専門にする","She specializes in sports medicine.","彼女はスポーツ医学が専門だ。"],
+["specify","動","ˈspɛsəfaɪ","明記する・特定する","Please specify the date.","日付を明記してください。"],
+["spill","動","spɪl","こぼす","I spilled coffee on my shirt.","シャツにコーヒーをこぼした。"],
+["spoil","動","spɔɪl","台無しにする・甘やかす","The rain spoiled our picnic.","雨でピクニックが台無しになった。"],
+["stimulate","動","ˈstɪmjəleɪt","刺激する","Music can stimulate the brain.","音楽は脳を刺激することがある。"],
+["strengthen","動","ˈstrɛŋkθən","強化する","Exercise strengthens your muscles.","運動は筋肉を強くする。"],
+["submit","動","səbˈmɪt","提出する","Submit your report by Friday.","金曜日までに報告書を提出しなさい。"],
+["substitute","動","ˈsʌbstɪtuːt","代用する","You can substitute honey for sugar.","砂糖の代わりにはちみつを使える。"],
+["suffocate","動","ˈsʌfəkeɪt","窒息させる","The smoke nearly suffocated us.","煙で息が詰まりそうだった。"],
+["summarize","動","ˈsʌməraɪz","要約する","Summarize the story in three lines.","物語を3行で要約しなさい。"],
+["suppress","動","səˈprɛs","抑える・鎮圧する","She suppressed a laugh.","彼女は笑いをこらえた。"],
+["surrender","動","səˈrɛndər","降伏する","The soldiers refused to surrender.","兵士たちは降伏を拒んだ。"],
+["suspect","動","səˈspɛkt","疑う","I suspect that he is lying.","彼はうそをついていると思う。"],
+["suspend","動","səˈspɛnd","一時停止する","Train service has been suspended.","列車の運行は一時停止している。"],
+["sustain","動","səˈsteɪn","維持する","The planet can sustain life.","その惑星は生命を維持できる。"],
+["swear","動","swɛr","誓う","I swear I'm telling the truth.","本当のことを言っていると誓う。"],
+["tackle","動","ˈtækəl","取り組む","We must tackle climate change.","気候変動に取り組まねばならない。"],
+["tempt","動","tɛmpt","誘惑する","The smell tempted me to go in.","そのにおいに誘われて中に入りたくなった。"],
+["tolerate","動","ˈtɑːləreɪt","許容する・我慢する","I can't tolerate such behavior.","そんな振る舞いは我慢できない。"],
+["transfer","動","trænsˈfɜːr","移す・転勤させる","He was transferred to Osaka.","彼は大阪へ転勤になった。"],
+["transform","動","trænsˈfɔːrm","一変させる","The internet transformed our lives.","インターネットは生活を一変させた。"],
+["transmit","動","trænzˈmɪt","伝える・感染させる","Mosquitoes transmit some diseases.","蚊はいくつかの病気を媒介する。"],
+["tremble","動","ˈtrɛmbəl","震える","Her hands trembled with fear.","彼女の手は恐怖で震えた。"],
+["undergo","動","ˌʌndərˈɡoʊ","(手術などを)受ける","He will undergo surgery next week.","彼は来週手術を受ける。"],
+["undertake","動","ˌʌndərˈteɪk","引き受ける","She undertook the difficult job.","彼女はその難しい仕事を引き受けた。"],
+["unite","動","juˈnaɪt","団結する・結合する","The crisis united the nation.","危機が国民を団結させた。"],
+["update","動","ˌʌpˈdeɪt","更新する","Please update your password.","パスワードを更新してください。"],
+["urge","動","ɜːrdʒ","強く促す","They urged us to leave at once.","彼らは私たちにすぐ出るよう強く促した。"],
+["utilize","動","ˈjuːtəlaɪz","活用する","We utilize rainwater for the garden.","庭には雨水を活用している。"],
+["vanish","動","ˈvænɪʃ","消え失せる","The magician made the coin vanish.","手品師はコインを消した。"],
+["verify","動","ˈvɛrɪfaɪ","確かめる","Please verify your email address.","メールアドレスを確認してください。"],
+["violate","動","ˈvaɪəleɪt","違反する","He violated the rules.","彼は規則に違反した。"],
+["wander","動","ˈwɑːndər","歩き回る","We wandered around the old town.","私たちは旧市街を歩き回った。"],
+["withdraw","動","wɪðˈdrɔː","引き出す・撤退する","I withdrew some money from the bank.","銀行でお金を引き出した。"],
+["withstand","動","wɪðˈstænd","耐える","The building can withstand earthquakes.","その建物は地震に耐えられる。"],
+["yawn","動","jɔːn","あくびをする","He yawned during class.","彼は授業中にあくびをした。"],
+["yield","動","jiːld","産出する・譲る","The farm yields good crops.","その農場はよい作物がとれる。"],
+["absence","名","ˈæbsəns","不在・欠席","He explained his absence.","彼は欠席の理由を説明した。"],
+["access","名","ˈæksɛs","利用する権利・接近","Students have free access to the library.","生徒は図書館を自由に利用できる。"],
+["accommodation","名","əˌkɑːməˈdeɪʃən","宿泊施設","The price includes accommodation.","料金には宿泊費が含まれる。"],
+["account","名","əˈkaʊnt","口座・説明","I opened a bank account.","銀行口座を開いた。"],
+["accuracy","名","ˈækjərəsi","正確さ","He checked the accuracy of the data.","彼はデータの正確さを確認した。"],
+["addiction","名","əˈdɪkʃən","依存症","Phone addiction is a growing problem.","スマホ依存は増えつつある問題だ。"],
+["agency","名","ˈeɪdʒənsi","代理店・機関","I booked it through a travel agency.","旅行代理店を通して予約した。"],
+["agreement","名","əˈɡriːmənt","合意・協定","The two sides reached an agreement.","双方は合意に達した。"],
+["aisle","名","aɪl","通路","Would you like an aisle seat?","通路側の席がよろしいですか。"],
+["alternative","名","ɔːlˈtɜːrnətɪv","代わりの案","We have no alternative.","ほかに方法がない。"],
+["ambition","名","æmˈbɪʃən","野心・大望","Her ambition is to be a pilot.","彼女の夢はパイロットになることだ。"],
+["analysis","名","əˈnæləsɪs","分析","The analysis took two weeks.","分析には2週間かかった。"],
+["antibiotic","名","ˌæntibaɪˈɑːtɪk","抗生物質","The doctor gave me antibiotics.","医者は抗生物質を出した。"],
+["applicant","名","ˈæplɪkənt","応募者","There were fifty applicants.","応募者は50人いた。"],
+["approach","名","əˈproʊtʃ","取り組み方・接近","We need a new approach.","新しい取り組み方が必要だ。"],
+["architecture","名","ˈɑːrkɪtɛktʃər","建築","I study Roman architecture.","私はローマ建築を研究している。"],
+["artificial intelligence","名","ˌɑːrtəˈfɪʃəl ɪnˈtɛlɪdʒəns","人工知能","Artificial intelligence is changing work.","人工知能は仕事を変えつつある。"],
+["aspect","名","ˈæspɛkt","側面","Consider every aspect of the problem.","問題のあらゆる側面を考えなさい。"],
+["asset","名","ˈæsɛt","資産・貴重な人材","She is an asset to our team.","彼女はチームの貴重な戦力だ。"],
+["assignment","名","əˈsaɪnmənt","課題・任務","I finished my math assignment.","数学の課題を終えた。"],
+["astronaut","名","ˈæstrənɔːt","宇宙飛行士","The astronaut spent a year in space.","その宇宙飛行士は1年を宇宙で過ごした。"],
+["authority","名","əˈθɔːrəti","権威・当局","Local authorities closed the road.","地元当局は道路を封鎖した。"],
+["barrier","名","ˈbæriər","障壁","Language can be a barrier.","言葉が壁になることがある。"],
+["biodiversity","名","ˌbaɪoʊdaɪˈvɜːrsəti","生物多様性","Forests support great biodiversity.","森林は豊かな生物多様性を支える。"],
+["boundary","名","ˈbaʊndəri","境界","The river forms the boundary.","川が境界になっている。"],
+["breakthrough","名","ˈbreɪkθruː","大発見・突破口","It was a major medical breakthrough.","それは医学上の大きな進歩だった。"],
+["budgeting","名","ˈbʌdʒɪtɪŋ","予算管理","Good budgeting saves money.","上手な予算管理はお金の節約になる。"],
+["burden","名","ˈbɜːrdən","負担","I don't want to be a burden.","重荷になりたくない。"],
+["candidate","名","ˈkændɪdeɪt","候補者","There are three candidates for mayor.","市長候補は3人いる。"],
+["capacity","名","kəˈpæsəti","収容能力・能力","The hall has a capacity of 500.","そのホールは500人収容できる。"],
+["carbon","名","ˈkɑːrbən","炭素","We must cut carbon emissions.","炭素の排出を減らさねばならない。"],
+["casualty","名","ˈkæʒuəlti","死傷者","There were no casualties.","死傷者は出なかった。"],
+["category","名","ˈkætəɡɔːri","分類・部門","The books are divided by category.","本は分類ごとに分けられている。"],
+["caution","名","ˈkɔːʃən","用心","Drive with caution.","注意して運転しなさい。"],
+["cell","名","sɛl","細胞","The body has trillions of cells.","体には何兆もの細胞がある。"],
+["circumstance","名","ˈsɜːrkəmstæns","状況・事情","Under the circumstances, we had to stop.","そういう事情で中止せざるをえなかった。"],
+["civilization","名","ˌsɪvələˈzeɪʃən","文明","We studied ancient civilizations.","古代文明を学んだ。"],
+["colleague","名","ˈkɑːliːɡ","同僚","I had lunch with a colleague.","同僚と昼食を食べた。"],
+["commerce","名","ˈkɑːmɜːrs","商業","Online commerce is growing fast.","ネット商取引は急成長している。"],
+["commission","名","kəˈmɪʃən","手数料・委員会","The agent takes a 10% commission.","代理人は10%の手数料を取る。"],
+["commitment","名","kəˈmɪtmənt","献身・約束","We admire her commitment to the job.","彼女の仕事への献身は立派だ。"],
+["commuter","名","kəˈmjuːtər","通勤者","The train was full of commuters.","電車は通勤客でいっぱいだった。"],
+["compensation","名","ˌkɑːmpənˈseɪʃən","補償","He received compensation for the damage.","彼は損害の補償を受けた。"],
+["component","名","kəmˈpoʊnənt","部品・構成要素","This is a key component of the engine.","これはエンジンの主要部品だ。"],
+["compromise","名","ˈkɑːmprəmaɪz","妥協","We finally reached a compromise.","ようやく妥協点に達した。"],
+["concept","名","ˈkɑːnsɛpt","概念","The concept is easy to understand.","その概念は理解しやすい。"],
+["conclusion","名","kənˈkluːʒən","結論","What is your conclusion?","あなたの結論は何ですか。"],
+["conference","名","ˈkɑːnfərəns","会議","She attended an international conference.","彼女は国際会議に出席した。"],
+["conscience","名","ˈkɑːnʃəns","良心","My conscience is clear.","やましいことは何もない。"],
+["consensus","名","kənˈsɛnsəs","合意・総意","There is no consensus on the issue.","その問題に総意はない。"],
+["consequence","名","ˈkɑːnsəkwɛns","結果・影響","Think about the consequences.","結果をよく考えなさい。"],
+["conservation","名","ˌkɑːnsərˈveɪʃən","保護・保全","He works in wildlife conservation.","彼は野生生物の保護に携わっている。"],
+["constitution","名","ˌkɑːnstəˈtuːʃən","憲法・体質","The constitution protects free speech.","憲法は言論の自由を守る。"],
+["construction","名","kənˈstrʌkʃən","建設","The bridge is under construction.","その橋は建設中だ。"],
+["consumption","名","kənˈsʌmpʃən","消費","Energy consumption is rising.","エネルギー消費は増えている。"],
+["contamination","名","kənˌtæmɪˈneɪʃən","汚染","They tested the water for contamination.","水の汚染を検査した。"],
+["content","名","ˈkɑːntɛnt","内容・中身","The site offers useful content.","そのサイトは役立つ内容を提供している。"],
+["context","名","ˈkɑːntɛkst","文脈・背景","Guess the meaning from the context.","文脈から意味を推測しなさい。"],
+["continent","名","ˈkɑːntənənt","大陸","Africa is a huge continent.","アフリカは巨大な大陸だ。"],
+["contrast","名","ˈkɑːntræst","対照","There is a sharp contrast between them.","両者は著しく対照的だ。"],
+["controversy","名","ˈkɑːntrəvɜːrsi","論争","The plan caused controversy.","その計画は論争を招いた。"],
+["convention","名","kənˈvɛnʃən","慣習・大会","Social conventions differ by country.","社会の慣習は国ごとに違う。"],
+["corporation","名","ˌkɔːrpəˈreɪʃən","大企業・法人","He works for a large corporation.","彼は大企業に勤めている。"],
+["council","名","ˈkaʊnsəl","議会・評議会","The city council approved it.","市議会はそれを承認した。"],
+["criterion","名","kraɪˈtɪriən","基準","Price is not the only criterion.","価格だけが基準ではない。"],
+["crisis","名","ˈkraɪsɪs","危機","The country faced an economic crisis.","その国は経済危機に直面した。"],
+["criticism","名","ˈkrɪtəsɪzəm","批判","The plan received strong criticism.","その計画は強い批判を受けた。"],
+["currency","名","ˈkɜːrənsi","通貨","The euro is a common currency.","ユーロは共通通貨だ。"],
+["curriculum","名","kəˈrɪkjələm","教育課程","Coding is part of the curriculum.","プログラミングは教育課程の一部だ。"],
+["data","名","ˈdeɪtə","データ","The data was collected last year.","そのデータは昨年集められた。"],
+["debate","名","dɪˈbeɪt","討論","We had a heated debate.","私たちは激しい議論をした。"],
+["defect","名","ˈdiːfɛkt","欠陥","The product has a defect.","その製品には欠陥がある。"],
+["deficiency","名","dɪˈfɪʃənsi","不足・欠乏","A vitamin deficiency can cause illness.","ビタミン不足は病気の原因になる。"],
+["deforestation","名","diːˌfɔːrəˈsteɪʃən","森林破壊","Deforestation threatens many animals.","森林破壊は多くの動物を脅かす。"],
+["delegate","名","ˈdɛləɡət","代表者","Delegates from forty nations met.","40か国の代表が集まった。"],
+["democracy","名","dɪˈmɑːkrəsi","民主主義","Voting is the basis of democracy.","投票は民主主義の土台だ。"],
+["deposit","名","dɪˈpɑːzɪt","預金・手付金","You need to pay a deposit.","手付金の支払いが必要です。"],
+["desert","名","ˈdɛzərt","砂漠","Camels live in the desert.","ラクダは砂漠に住む。"],
+["destiny","名","ˈdɛstəni","運命","He believed it was his destiny.","彼はそれが運命だと信じた。"],
+["dialect","名","ˈdaɪəlɛkt","方言","She speaks the Kansai dialect.","彼女は関西弁を話す。"],
+["dignity","名","ˈdɪɡnəti","尊厳","Everyone should be treated with dignity.","だれもが尊厳をもって扱われるべきだ。"],
+["dimension","名","dɪˈmɛnʃən","寸法・次元","What are the dimensions of the box?","箱の寸法はどのくらいですか。"],
+["discipline","名","ˈdɪsəplɪn","規律・学問分野","Sports teach discipline.","スポーツは規律を教える。"],
+["discrimination","名","dɪˌskrɪmɪˈneɪʃən","差別","The law bans discrimination.","その法律は差別を禁じている。"],
+["disorder","名","dɪsˈɔːrdər","障害・混乱","She has a sleep disorder.","彼女は睡眠障害を抱えている。"],
+["dispute","名","dɪˈspjuːt","紛争・論争","They settled the dispute peacefully.","彼らは紛争を平和的に解決した。"],
+["distinction","名","dɪˈstɪŋkʃən","区別","Make a clear distinction between them.","両者をはっきり区別しなさい。"],
+["distress","名","dɪˈstrɛs","苦悩・遭難","The ship was in distress.","その船は遭難していた。"],
+["district","名","ˈdɪstrɪkt","地区","This is a shopping district.","ここは商店街の地区だ。"],
+["diversity","名","dəˈvɜːrsəti","多様性","We value cultural diversity.","私たちは文化の多様性を大切にする。"],
+["document","名","ˈdɑːkjəmənt","書類","Please sign this document.","この書類に署名してください。"],
+["domain","名","doʊˈmeɪn","領域","This is outside my domain.","これは私の専門外だ。"],
+["donation","名","doʊˈneɪʃən","寄付","We accept donations of books.","本の寄付を受け付けています。"],
+["dose","名","doʊs","(薬の)1回分","Don't take more than one dose.","1回分を超えて飲まないこと。"],
+["draft","名","dræft","下書き","I wrote a first draft.","最初の下書きを書いた。"],
+["duration","名","dʊˈreɪʃən","継続期間","The duration of the course is a year.","その講座の期間は1年だ。"],
+["duty","名","ˈduːti","義務・関税","It is our duty to help.","助けるのは私たちの義務だ。"],
+["ecosystem","名","ˈiːkoʊsɪstəm","生態系","Pollution damages the ecosystem.","汚染は生態系を損なう。"],
+["edition","名","ɪˈdɪʃən","版","This is the latest edition.","これは最新版です。"],
+["election","名","ɪˈlɛkʃən","選挙","The election will be held in May.","選挙は5月に行われる。"],
+["element","名","ˈɛləmənt","要素・元素","Trust is a key element of teamwork.","信頼はチームワークの重要な要素だ。"],
+["embassy","名","ˈɛmbəsi","大使館","I went to the embassy for a visa.","ビザを取りに大使館へ行った。"],
+["emission","名","ɪˈmɪʃən","排出","Car emissions pollute the air.","車の排出ガスは大気を汚す。"],
+["emphasis","名","ˈɛmfəsɪs","強調・重点","The school puts emphasis on sports.","その学校はスポーツに力を入れている。"],
+["empire","名","ˈɛmpaɪər","帝国","The Roman Empire was vast.","ローマ帝国は広大だった。"],
+["enterprise","名","ˈɛntərpraɪz","企業・事業","He runs a small enterprise.","彼は小さな企業を経営している。"],
+["enthusiasm","名","ɪnˈθuːziæzəm","熱意","She spoke with enthusiasm.","彼女は熱を込めて話した。"],
+["entry","名","ˈɛntri","参加・入場","No entry after nine o'clock.","9時以降は入場できません。"],
+["epidemic","名","ˌɛpəˈdɛmɪk","流行病","The city faced a flu epidemic.","市はインフルエンザの流行に見舞われた。"],
+["era","名","ˈɪrə","時代","We live in the digital era.","私たちはデジタル時代に生きている。"],
+["essence","名","ˈɛsəns","本質","The essence of the story is love.","その物語の本質は愛だ。"],
+["ethics","名","ˈɛθɪks","倫理","Scientists must consider ethics.","科学者は倫理を考えねばならない。"],
+["evolution","名","ˌɛvəˈluːʃən","進化","Darwin studied evolution.","ダーウィンは進化を研究した。"],
+["excess","名","ɪkˈsɛs","超過・過剰","An excess of salt is unhealthy.","塩分のとりすぎは不健康だ。"],
+["expedition","名","ˌɛkspəˈdɪʃən","探検","They joined an expedition to the pole.","彼らは極地探検に参加した。"],
+["expense","名","ɪkˈspɛns","費用","Travel expenses will be paid.","交通費は支給されます。"],
+["exposure","名","ɪkˈspoʊʒər","さらされること","Avoid long exposure to the sun.","長時間の日光浴は避けなさい。"],
+["extinction","名","ɪkˈstɪŋkʃən","絶滅","The species is facing extinction.","その種は絶滅の危機にある。"],
+["extent","名","ɪkˈstɛnt","程度・範囲","To some extent, I agree.","ある程度は賛成です。"],
+["faculty","名","ˈfækəlti","学部・能力","He belongs to the faculty of law.","彼は法学部に所属している。"],
+["fame","名","feɪm","名声","The actor gained fame quickly.","その俳優はすぐに有名になった。"],
+["famine","名","ˈfæmɪn","飢饉","Drought led to famine.","干ばつが飢饉を招いた。"],
+["fatigue","名","fəˈtiːɡ","疲労","Driver fatigue causes accidents.","運転者の疲労は事故の原因になる。"],
+["feast","名","fiːst","ごちそう・祝宴","We enjoyed a wonderful feast.","すばらしいごちそうを楽しんだ。"],
+["fertilizer","名","ˈfɜːrtəlaɪzər","肥料","Farmers use fertilizer to grow crops.","農家は作物を育てるのに肥料を使う。"],
+["finance","名","ˈfaɪnæns","財政・金融","She works in finance.","彼女は金融の仕事をしている。"],
+["flaw","名","flɔː","欠点","The plan has a serious flaw.","その計画には重大な欠点がある。"],
+["forecast","名","ˈfɔːrkæst","予報・予測","The weather forecast was right.","天気予報は当たった。"],
+["fossil","名","ˈfɑːsəl","化石","He found a dinosaur fossil.","彼は恐竜の化石を見つけた。"],
+["foundation","名","faʊnˈdeɪʃən","基礎・財団","Trust is the foundation of friendship.","信頼は友情の土台だ。"],
+["fraction","名","ˈfrækʃən","ほんの一部・分数","Only a fraction of them agreed.","賛成したのはごく一部だった。"],
+["fragment","名","ˈfræɡmənt","破片","She found a fragment of pottery.","彼女は土器の破片を見つけた。"],
+["framework","名","ˈfreɪmwɜːrk","枠組み","We need a legal framework.","法的な枠組みが必要だ。"],
+["frontier","名","frʌnˈtɪr","最前線・国境","Space is the final frontier.","宇宙は最後の未開の地だ。"],
+["funeral","名","ˈfjuːnərəl","葬式","Many people attended the funeral.","多くの人が葬儀に参列した。"],
+["gender","名","ˈdʒɛndər","性・ジェンダー","The job is open to any gender.","その仕事は性別を問わない。"],
+["gene","名","dʒiːn","遺伝子","Genes affect our height.","遺伝子は身長に影響する。"],
+["genius","名","ˈdʒiːniəs","天才","Einstein was a genius.","アインシュタインは天才だった。"],
+["glacier","名","ˈɡleɪʃər","氷河","The glaciers are melting.","氷河が解けている。"],
+["globalization","名","ˌɡloʊbələˈzeɪʃən","グローバル化","Globalization affects local shops.","グローバル化は地元の店に影響する。"],
+["grain","名","ɡreɪn","穀物・粒","The country imports grain.","その国は穀物を輸入している。"],
+["gratitude","名","ˈɡrætətuːd","感謝","I want to express my gratitude.","感謝の気持ちを伝えたい。"],
+["gravity","名","ˈɡrævəti","重力","Gravity pulls objects down.","重力は物を下へ引く。"],
+["grief","名","ɡriːf","深い悲しみ","She was overcome with grief.","彼女は悲しみに打ちひしがれた。"],
+["guideline","名","ˈɡaɪdlaɪn","指針","Follow the safety guidelines.","安全指針に従いなさい。"],
+["habitat","名","ˈhæbɪtæt","生息地","The bear's habitat is shrinking.","クマの生息地は縮小している。"],
+["hardship","名","ˈhɑːrdʃɪp","苦難","They survived great hardship.","彼らは大きな苦難を乗り越えた。"],
+["hazard","名","ˈhæzərd","危険要因","Smoking is a health hazard.","喫煙は健康に有害だ。"],
+["heritage","名","ˈhɛrɪtɪdʒ","遺産","The temple is a World Heritage site.","その寺は世界遺産だ。"],
+["hierarchy","名","ˈhaɪərɑːrki","階層制","The company has a strict hierarchy.","その会社は厳格な上下関係がある。"],
+["horizon","名","həˈraɪzən","地平線・視野","The sun sank below the horizon.","太陽が地平線に沈んだ。"],
+["humanity","名","hjuːˈmænəti","人類・人間性","Peace is a goal for all humanity.","平和は全人類の目標だ。"],
+["hypothesis","名","haɪˈpɑːθəsɪs","仮説","The data supports the hypothesis.","データはその仮説を裏づける。"],
+["identity","名","aɪˈdɛntəti","身元・独自性","Please show proof of identity.","身分を証明するものを見せてください。"],
+["ignorance","名","ˈɪɡnərəns","無知","Fear often comes from ignorance.","恐怖はしばしば無知から生じる。"],
+["illusion","名","ɪˈluːʒən","錯覚・幻想","Mirrors create an illusion of space.","鏡は広く見える錯覚を生む。"],
+["immigrant","名","ˈɪmɪɡrənt","移民","Many immigrants live in the city.","その都市には多くの移民が住む。"],
+["immunity","名","ɪˈmjuːnəti","免疫","Sleep helps your immunity.","睡眠は免疫を助ける。"],
+["impact","名","ˈɪmpækt","影響・衝撃","The news had a big impact on me.","その知らせは私に大きな衝撃を与えた。"],
+["impulse","名","ˈɪmpʌls","衝動","I bought it on impulse.","衝動買いした。"],
+["incentive","名","ɪnˈsɛntɪv","動機づけ・報奨","Bonuses are an incentive to work.","賞与は働く励みになる。"],
+["incident","名","ˈɪnsɪdənt","出来事・事件","The police are looking into the incident.","警察はその事件を調べている。"],
+["infant","名","ˈɪnfənt","乳児","The infant was sound asleep.","乳児はぐっすり眠っていた。"],
+["infection","名","ɪnˈfɛkʃən","感染","Wash your hands to prevent infection.","感染予防に手を洗いなさい。"],
+["inflation","名","ɪnˈfleɪʃən","物価上昇","Inflation raised food prices.","インフレで食料価格が上がった。"],
+["infrastructure","名","ˈɪnfrəstrʌktʃər","社会基盤","The city improved its infrastructure.","市は社会基盤を整備した。"],
+["inhabitant","名","ɪnˈhæbɪtənt","住民","The island has few inhabitants.","その島は住民が少ない。"],
+["initiative","名","ɪˈnɪʃətɪv","主導権・取り組み","She took the initiative.","彼女は率先して行動した。"],
+["injustice","名","ɪnˈdʒʌstɪs","不公正","He fought against injustice.","彼は不正と闘った。"],
+["innovation","名","ˌɪnəˈveɪʃən","革新","Innovation drives economic growth.","革新が経済成長を後押しする。"],
+["insight","名","ˈɪnsaɪt","洞察","The book offers insight into history.","その本は歴史への洞察を与える。"],
+["inspection","名","ɪnˈspɛkʃən","点検・検査","The elevator passed the inspection.","エレベーターは点検に合格した。"],
+["instinct","名","ˈɪnstɪŋkt","本能","Birds fly south by instinct.","鳥は本能で南へ飛ぶ。"],
+["institution","名","ˌɪnstəˈtuːʃən","機関・制度","Schools are important institutions.","学校は重要な機関だ。"],
+["integrity","名","ɪnˈtɛɡrəti","誠実さ","He is a man of integrity.","彼は誠実な人物だ。"],
+["interaction","名","ˌɪntərˈækʃən","交流・相互作用","Pets need human interaction.","ペットには人との触れ合いが必要だ。"],
+["interval","名","ˈɪntərvəl","間隔","The buses run at ten-minute intervals.","バスは10分間隔で運行する。"],
+["intervention","名","ˌɪntərˈvɛnʃən","介入","Early intervention is important.","早期の介入が重要だ。"],
+["inventory","名","ˈɪnvəntɔːri","在庫","The store checks its inventory monthly.","その店は毎月在庫を確認する。"],
+["investment","名","ɪnˈvɛstmənt","投資","Education is a good investment.","教育はよい投資だ。"],
+["irrigation","名","ˌɪrəˈɡeɪʃən","灌漑","Irrigation made farming possible.","灌漑で農業が可能になった。"],
+["isolation","名","ˌaɪsəˈleɪʃən","孤立","Many elderly people live in isolation.","多くの高齢者が孤立して暮らしている。"],
+["jury","名","ˈdʒʊri","陪審","The jury reached a decision.","陪審は評決に達した。"],
+["justice","名","ˈdʒʌstɪs","正義・司法","They are fighting for justice.","彼らは正義のために闘っている。"],
+["labor","名","ˈleɪbər","労働","The work requires hard labor.","その仕事は重労働を要する。"],
+["landmark","名","ˈlændmɑːrk","目印・名所","The tower is a famous landmark.","その塔は有名な目印だ。"],
+["landscape","名","ˈlændskeɪp","風景","The landscape was breathtaking.","その風景は息をのむほどだった。"],
+["layer","名","ˈleɪər","層","The ozone layer protects us.","オゾン層は私たちを守る。"],
+["legend","名","ˈlɛdʒənd","伝説","There is a legend about this lake.","この湖には伝説がある。"],
+["legislation","名","ˌlɛdʒɪsˈleɪʃən","法律の制定・法律","New legislation was passed.","新しい法律が可決された。"],
+["liberty","名","ˈlɪbərti","自由","People fought for liberty.","人々は自由のために戦った。"],
+["likelihood","名","ˈlaɪklihʊd","可能性・見込み","There is little likelihood of rain.","雨の可能性はほとんどない。"],
+["literacy","名","ˈlɪtərəsi","読み書き能力","The literacy rate is rising.","識字率は上がっている。"],
+["livestock","名","ˈlaɪvstɑːk","家畜","The farmer keeps livestock.","その農家は家畜を飼っている。"],
+["logic","名","ˈlɑːdʒɪk","論理","I can't follow your logic.","君の論理についていけない。"],
+["luxury","名","ˈlʌkʃəri","ぜいたく","A long holiday is a luxury.","長い休暇はぜいたくだ。"],
+["mammal","名","ˈmæməl","哺乳類","Dolphins are mammals.","イルカは哺乳類だ。"],
+["mankind","名","mænˈkaɪnd","人類","Fire was a gift to mankind.","火は人類への贈り物だった。"],
+["margin","名","ˈmɑːrdʒɪn","余白・差","Write your notes in the margin.","余白にメモを書きなさい。"],
+["mechanism","名","ˈmɛkənɪzəm","仕組み","Scientists studied the mechanism.","科学者はその仕組みを調べた。"],
+["merchandise","名","ˈmɜːrtʃəndaɪs","商品","The shop sells imported merchandise.","その店は輸入商品を売る。"],
+["merit","名","ˈmɛrɪt","長所・功績","Each plan has its merits.","どの案にも長所がある。"],
+["microorganism","名","ˌmaɪkroʊˈɔːrɡənɪzəm","微生物","Soil contains many microorganisms.","土には多くの微生物がいる。"],
+["migration","名","maɪˈɡreɪʃən","移住・渡り","We studied bird migration.","鳥の渡りを研究した。"],
+["minimum","名","ˈmɪnɪməm","最小限","We kept costs to a minimum.","費用を最小限に抑えた。"],
+["minister","名","ˈmɪnɪstər","大臣","The prime minister gave a speech.","首相が演説した。"],
+["minority","名","maɪˈnɔːrəti","少数派","Only a minority opposed it.","反対は少数派だけだった。"],
+["mission","名","ˈmɪʃən","使命・任務","Their mission is to help children.","彼らの使命は子どもを助けることだ。"],
+["monument","名","ˈmɑːnjəmənt","記念碑","They built a monument to peace.","彼らは平和の記念碑を建てた。"],
+["morale","名","məˈræl","士気","The victory raised team morale.","勝利でチームの士気が上がった。"],
+["motive","名","ˈmoʊtɪv","動機","The police don't know his motive.","警察は彼の動機がわからない。"],
+["myth","名","mɪθ","神話・作り話","It's a myth that bats are blind.","コウモリは目が見えないというのは俗説だ。"],
+["narrative","名","ˈnærətɪv","物語・語り","The film has a simple narrative.","その映画の筋は単純だ。"],
+["notion","名","ˈnoʊʃən","考え・観念","I reject the notion that age matters.","年齢が重要という考えには反対だ。"],
+["nutrition","名","nuːˈtrɪʃən","栄養","Good nutrition is vital for children.","子どもには適切な栄養が欠かせない。"],
+["obesity","名","oʊˈbiːsəti","肥満","Obesity can lead to illness.","肥満は病気につながることがある。"],
+["obligation","名","ˌɑːbləˈɡeɪʃən","義務","You are under no obligation to buy.","購入の義務はありません。"],
+["obstacle","名","ˈɑːbstəkəl","障害物","Money is the biggest obstacle.","資金が最大の障害だ。"],
+["occupation","名","ˌɑːkjəˈpeɪʃən","職業","Please write your occupation.","職業を記入してください。"],
+["offspring","名","ˈɔːfsprɪŋ","子孫・子","Lions protect their offspring.","ライオンは子を守る。"],
+["opponent","名","əˈpoʊnənt","対戦相手・反対者","Our opponent was very strong.","相手はとても強かった。"],
+["option","名","ˈɑːpʃən","選択肢","We have two options.","選択肢は2つある。"],
+["orbit","名","ˈɔːrbɪt","軌道","The satellite is in orbit.","衛星は軌道に乗っている。"],
+["orchestra","名","ˈɔːrkɪstrə","管弦楽団","She plays in an orchestra.","彼女はオーケストラで演奏している。"],
+["organ","名","ˈɔːrɡən","臓器","The liver is an important organ.","肝臓は重要な臓器だ。"],
+["organism","名","ˈɔːrɡənɪzəm","生物","Tiny organisms live in the water.","水中には小さな生物がいる。"],
+["outbreak","名","ˈaʊtbreɪk","発生・勃発","There was an outbreak of disease.","病気が発生した。"],
+["outcome","名","ˈaʊtkʌm","結果","We await the outcome.","結果を待っている。"],
+["output","名","ˈaʊtpʊt","生産高","The factory increased its output.","工場は生産高を増やした。"],
+["oxygen","名","ˈɑːksɪdʒən","酸素","Plants produce oxygen.","植物は酸素を作る。"],
+["panel","名","ˈpænəl","専門委員団・板","A panel of experts met.","専門家の委員会が開かれた。"],
+["parliament","名","ˈpɑːrləmənt","議会","Parliament passed the bill.","議会はその法案を可決した。"],
+["participant","名","pɑːrˈtɪsəpənt","参加者","All participants received a gift.","参加者全員が記念品を受け取った。"],
+["pedestrian","名","pəˈdɛstriən","歩行者","Drivers must watch for pedestrians.","運転者は歩行者に注意しなければならない。"],
+["penalty","名","ˈpɛnəlti","罰則・罰金","There is a penalty for late payment.","支払いが遅れると罰金がある。"],
+["perception","名","pərˈsɛpʃən","認識・知覚","Public perception has changed.","世間の見方は変わった。"],
+["perspective","名","pərˈspɛktɪv","視点","Look at it from a new perspective.","新しい視点で見てみよう。"],
+["pesticide","名","ˈpɛstɪsaɪd","殺虫剤・農薬","The vegetables are free of pesticides.","その野菜は無農薬だ。"],
+["petition","名","pəˈtɪʃən","請願書","Thousands signed the petition.","何千人もが請願書に署名した。"],
+["phase","名","feɪz","段階","The project is in its final phase.","計画は最終段階にある。"],
+["phenomenon","名","fəˈnɑːmənɑːn","現象","An eclipse is a natural phenomenon.","日食は自然現象だ。"],
+["philosophy","名","fəˈlɑːsəfi","哲学","He teaches philosophy.","彼は哲学を教えている。"],
+["pioneer","名","ˌpaɪəˈnɪr","先駆者","She was a pioneer in her field.","彼女はその分野の先駆者だった。"],
+["portion","名","ˈpɔːrʃən","部分・一人前","The portions here are large.","ここの料理は量が多い。"],
+["potential","名","pəˈtɛnʃəl","潜在能力","She has great potential.","彼女には大きな可能性がある。"],
+["precaution","名","prɪˈkɔːʃən","予防策","Take precautions against fire.","火事への予防策をとりなさい。"],
+["predator","名","ˈprɛdətər","捕食者","Owls are predators of mice.","フクロウはネズミの天敵だ。"],
+["predecessor","名","ˈprɛdəsɛsər","前任者","He continued his predecessor's work.","彼は前任者の仕事を引き継いだ。"],
+["prejudice","名","ˈprɛdʒədɪs","偏見","We should overcome prejudice.","偏見は克服すべきだ。"],
+["premise","名","ˈprɛmɪs","前提","The argument rests on a false premise.","その議論は誤った前提に立っている。"],
+["prescription","名","prɪˈskrɪpʃən","処方箋","You need a prescription for this drug.","この薬には処方箋が必要だ。"],
+["priority","名","praɪˈɔːrəti","優先事項","Safety is our top priority.","安全が最優先です。"],
+["privilege","名","ˈprɪvəlɪdʒ","特権","It's a privilege to meet you.","お会いできて光栄です。"],
+["procedure","名","prəˈsiːdʒər","手順・手続き","Follow the correct procedure.","正しい手順に従いなさい。"],
+["productivity","名","ˌproʊdəkˈtɪvəti","生産性","Breaks can improve productivity.","休憩は生産性を高めることがある。"],
+["profession","名","prəˈfɛʃən","専門職","Nursing is a respected profession.","看護は尊敬される職業だ。"],
+["proportion","名","prəˈpɔːrʃən","割合","The proportion of older people is rising.","高齢者の割合は増えている。"],
+["prospect","名","ˈprɑːspɛkt","見通し","The job has good prospects.","その仕事は将来性がある。"],
+["prosperity","名","prɑːˈspɛrəti","繁栄","Peace brings prosperity.","平和は繁栄をもたらす。"],
+["protein","名","ˈproʊtiːn","たんぱく質","Eggs are rich in protein.","卵はたんぱく質が豊富だ。"],
+["protest","名","ˈproʊtɛst","抗議","They held a protest march.","彼らは抗議の行進をした。"],
+["province","名","ˈprɑːvɪns","州・地方","He was born in a northern province.","彼は北部の州で生まれた。"],
+["psychology","名","saɪˈkɑːlədʒi","心理学","I major in psychology.","私は心理学を専攻している。"],
+["publicity","名","pʌˈblɪsəti","宣伝・評判","The event got a lot of publicity.","そのイベントは大きく報じられた。"],
+["ratio","名","ˈreɪʃioʊ","比率","The ratio of boys to girls is equal.","男女の比率は同じだ。"],
+["rebellion","名","rɪˈbɛljən","反乱","The army put down the rebellion.","軍は反乱を鎮めた。"],
+["recession","名","rɪˈsɛʃən","景気後退","Many firms closed during the recession.","不況で多くの会社が閉じた。"],
+["reduction","名","rɪˈdʌkʃən","削減","They promised a reduction in taxes.","彼らは減税を約束した。"],
+["referee","名","ˌrɛfəˈriː","審判","The referee stopped the game.","審判は試合を止めた。"],
+["refuge","名","ˈrɛfjuːdʒ","避難所","They found refuge in a church.","彼らは教会に避難した。"],
+["refugee","名","ˌrɛfjuˈdʒiː","難民","The camp shelters many refugees.","そのキャンプは多くの難民を保護している。"],
+["regulation","名","ˌrɛɡjəˈleɪʃən","規則・規制","New regulations start in April.","新しい規制は4月に始まる。"],
+["remedy","名","ˈrɛmədi","治療法・改善策","Honey is a home remedy for coughs.","はちみつはせきの民間療法だ。"],
+["renovation","名","ˌrɛnəˈveɪʃən","改装","The library is closed for renovation.","図書館は改装のため休館中だ。"],
+["representative","名","ˌrɛprɪˈzɛntətɪv","代表者","A sales representative called me.","営業担当者から電話があった。"],
+["republic","名","rɪˈpʌblɪk","共和国","The country became a republic.","その国は共和国になった。"],
+["reservoir","名","ˈrɛzərvwɑːr","貯水池","The reservoir is nearly empty.","貯水池はほとんど空だ。"],
+["residence","名","ˈrɛzɪdəns","住居・居住","This is the mayor's official residence.","これは市長公邸だ。"],
+["resident","名","ˈrɛzɪdənt","居住者","Residents complained about the noise.","住民は騒音に苦情を言った。"],
+["resolution","名","ˌrɛzəˈluːʃən","決意・決議","I made a New Year's resolution.","新年の抱負を立てた。"],
+["restriction","名","rɪˈstrɪkʃən","制限","There are restrictions on water use.","水の使用には制限がある。"],
+["retail","名","ˈriːteɪl","小売り","She works in retail.","彼女は小売業で働いている。"],
+["revenue","名","ˈrɛvənuː","収入・歳入","Tourism brings in large revenue.","観光は大きな収入をもたらす。"],
+["revolution","名","ˌrɛvəˈluːʃən","革命","The Industrial Revolution changed society.","産業革命は社会を変えた。"],
+["ritual","名","ˈrɪtʃuəl","儀式","The village holds a harvest ritual.","村では収穫の儀式を行う。"],
+["rival","名","ˈraɪvəl","競争相手","The two firms are fierce rivals.","両社は激しい競争相手だ。"],
+["sacrifice","名","ˈsækrɪfaɪs","犠牲","Parents make many sacrifices.","親は多くの犠牲を払う。"],
+["satellite","名","ˈsætəlaɪt","人工衛星","The signal comes from a satellite.","信号は衛星から来る。"],
+["sculpture","名","ˈskʌlptʃər","彫刻","There is a sculpture in the park.","公園に彫刻がある。"],
+["sector","名","ˈsɛktər","部門・分野","The private sector is growing.","民間部門は成長している。"],
+["sediment","名","ˈsɛdəmənt","堆積物","The river carries sediment downstream.","川は堆積物を下流へ運ぶ。"],
+["segment","名","ˈsɛɡmənt","区分・部分","This segment of the market is small.","市場のこの区分は小さい。"],
+["session","名","ˈsɛʃən","会合・期間","The training session lasted an hour.","研修は1時間続いた。"],
+["settlement","名","ˈsɛtəlmənt","解決・集落","They found an ancient settlement.","古代の集落が見つかった。"],
+["shortcoming","名","ˈʃɔːrtkʌmɪŋ","欠点","Every system has shortcomings.","どんな制度にも欠点がある。"],
+["signature","名","ˈsɪɡnətʃər","署名","I need your signature here.","ここに署名をお願いします。"],
+["significance","名","sɪɡˈnɪfɪkəns","重要性・意義","We understand the significance of this.","私たちはこれの意義を理解している。"],
+["slavery","名","ˈsleɪvəri","奴隷制","Slavery was abolished.","奴隷制は廃止された。"],
+["sophistication","名","səˌfɪstɪˈkeɪʃən","洗練","The design shows great sophistication.","そのデザインは非常に洗練されている。"],
+["sovereignty","名","ˈsɑːvrənti","主権","The nation defended its sovereignty.","その国は主権を守った。"],
+["specimen","名","ˈspɛsəmən","標本","The museum has rare specimens.","博物館には珍しい標本がある。"],
+["spectator","名","ˈspɛkteɪtər","観客","Thousands of spectators cheered.","何千人もの観客が声援を送った。"],
+["spectrum","名","ˈspɛktrəm","範囲・スペクトル","People across the spectrum agreed.","幅広い立場の人が賛成した。"],
+["stability","名","stəˈbɪləti","安定","The region needs stability.","その地域には安定が必要だ。"],
+["stake","名","steɪk","利害関係・賭け","Our future is at stake.","私たちの未来がかかっている。"],
+["statistics","名","stəˈtɪstɪks","統計","Statistics show a clear trend.","統計は明確な傾向を示す。"],
+["status","名","ˈsteɪtəs","地位・状態","Check the status of your order.","注文の状況を確認してください。"],
+["strain","名","streɪn","負担・緊張","The work put a strain on his back.","その仕事は彼の腰に負担をかけた。"],
+["strategy","名","ˈstrætədʒi","戦略","We need a better strategy.","もっとよい戦略が必要だ。"],
+["structure","名","ˈstrʌktʃər","構造","He explained the structure of the brain.","彼は脳の構造を説明した。"],
+["subsidy","名","ˈsʌbsədi","補助金","Farmers receive a subsidy.","農家は補助金を受け取る。"],
+["substance","名","ˈsʌbstəns","物質","This substance is harmful.","この物質は有害だ。"],
+["suburb","名","ˈsʌbɜːrb","郊外","They live in a suburb of Boston.","彼らはボストン郊外に住んでいる。"],
+["summit","名","ˈsʌmɪt","頂上・首脳会談","We reached the summit at noon.","正午に頂上に着いた。"],
+["surplus","名","ˈsɜːrplʌs","余剰","The country has a food surplus.","その国は食料が余っている。"],
+["surveillance","名","sərˈveɪləns","監視","The building is under surveillance.","その建物は監視されている。"],
+["sympathy","名","ˈsɪmpəθi","同情","I have sympathy for the victims.","被害者に同情します。"],
+["tendency","名","ˈtɛndənsi","傾向","He has a tendency to be late.","彼は遅刻しがちだ。"],
+["tension","名","ˈtɛnʃən","緊張","There is tension between the two.","両者の間には緊張がある。"],
+["territory","名","ˈtɛrətɔːri","領土・縄張り","Cats mark their territory.","猫は縄張りに印をつける。"],
+["terminal","名","ˈtɜːrmənəl","ターミナル","Our flight leaves from Terminal 2.","私たちの便は第2ターミナルから出る。"],
+["testimony","名","ˈtɛstəmoʊni","証言","Her testimony was important.","彼女の証言は重要だった。"],
+["texture","名","ˈtɛkstʃər","質感・食感","The bread has a soft texture.","そのパンは柔らかい食感だ。"],
+["therapy","名","ˈθɛrəpi","治療法","Music therapy helps some patients.","音楽療法は一部の患者を助ける。"],
+["threat","名","θrɛt","脅威","Pollution is a threat to health.","汚染は健康への脅威だ。"],
+["throne","名","θroʊn","王座","The prince took the throne.","王子は王位についた。"],
+["tide","名","taɪd","潮","The tide is coming in.","潮が満ちてきている。"],
+["timber","名","ˈtɪmbər","木材","The house is built of timber.","その家は木材で建てられている。"],
+["tissue","名","ˈtɪʃuː","組織・ティッシュ","The injury damaged muscle tissue.","けがで筋肉組織が傷ついた。"],
+["tolerance","名","ˈtɑːlərəns","寛容","We should teach tolerance.","寛容の心を教えるべきだ。"],
+["toxin","名","ˈtɑːksɪn","毒素","Some mushrooms contain toxins.","毒素を含むキノコもある。"],
+["trait","名","treɪt","特徴・性質","Curiosity is a common trait in children.","好奇心は子どもに共通の性質だ。"],
+["transaction","名","trænˈzækʃən","取引","The transaction was completed online.","取引はオンラインで完了した。"],
+["transition","名","trænˈzɪʃən","移行","The transition to adulthood is hard.","大人への移行は大変だ。"],
+["tribe","名","traɪb","部族","The tribe lives in the jungle.","その部族はジャングルに住んでいる。"],
+["tribute","名","ˈtrɪbjuːt","賛辞・敬意","The concert was a tribute to him.","その演奏会は彼への追悼だった。"],
+["triumph","名","ˈtraɪəmf","大勝利","It was a triumph for science.","それは科学の勝利だった。"],
+["tuition","名","tuˈɪʃən","授業料","College tuition is expensive.","大学の授業料は高い。"],
+["tumor","名","ˈtuːmər","腫瘍","The doctor found a small tumor.","医師は小さな腫瘍を見つけた。"],
+["turnover","名","ˈtɜːrnoʊvər","離職率・売上高","The company has high staff turnover.","その会社は離職率が高い。"],
+["union","名","ˈjuːnjən","労働組合・連合","The union demanded higher pay.","組合は賃上げを要求した。"],
+["utility","名","juˈtɪləti","公共料金・有用性","Rent does not include utilities.","家賃に光熱費は含まれない。"],
+["vaccine","名","vækˈsiːn","ワクチン","The vaccine prevents the flu.","そのワクチンはインフルエンザを防ぐ。"],
+["validity","名","vəˈlɪdəti","有効性・妥当性","They questioned the validity of the study.","彼らはその研究の妥当性を疑った。"],
+["variation","名","ˌvɛriˈeɪʃən","変化・違い","Prices show regional variation.","価格には地域差がある。"],
+["venture","名","ˈvɛntʃər","冒険的事業","He started a new business venture.","彼は新しい事業を始めた。"],
+["verdict","名","ˈvɜːrdɪkt","評決","The jury returned a verdict.","陪審は評決を下した。"],
+["vessel","名","ˈvɛsəl","船・血管","A fishing vessel sank.","漁船が沈没した。"],
+["virtue","名","ˈvɜːrtʃuː","美徳","Patience is a virtue.","忍耐は美徳だ。"],
+["virus","名","ˈvaɪrəs","ウイルス","The virus spreads through the air.","そのウイルスは空気で広がる。"],
+["vocation","名","voʊˈkeɪʃən","天職","Teaching is her vocation.","教えることは彼女の天職だ。"],
+["voyage","名","ˈvɔɪɪdʒ","航海","The voyage lasted three months.","航海は3か月続いた。"],
+["warranty","名","ˈwɔːrənti","保証書・保証","The TV has a one-year warranty.","そのテレビは1年保証だ。"],
+["welfare","名","ˈwɛlfɛr","福祉","The budget for welfare increased.","福祉の予算が増えた。"],
+["wilderness","名","ˈwɪldərnəs","原野","They camped in the wilderness.","彼らは原野で野営した。"],
+["witness","名","ˈwɪtnəs","目撃者","The police found a witness.","警察は目撃者を見つけた。"],
+["workforce","名","ˈwɜːrkfɔːrs","労働力","The workforce is aging.","労働力は高齢化している。"],
+["wound","名","wuːnd","傷","The nurse cleaned the wound.","看護師は傷を洗った。"],
+["abstract","形","ˈæbstrækt","抽象的な","The idea is too abstract.","その考えは抽象的すぎる。"],
+["abundant","形","əˈbʌndənt","豊富な","The region has abundant water.","その地域は水が豊富だ。"],
+["acute","形","əˈkjuːt","深刻な・急性の","There is an acute shortage of nurses.","看護師が深刻に不足している。"],
+["adequate","形","ˈædɪkwət","十分な・適切な","We need adequate sleep.","十分な睡眠が必要だ。"],
+["affordable","形","əˈfɔːrdəbəl","手頃な価格の","They offer affordable housing.","彼らは手頃な住宅を提供する。"],
+["aggressive","形","əˈɡrɛsɪv","攻撃的な","The dog became aggressive.","犬は攻撃的になった。"],
+["ambiguous","形","æmˈbɪɡjuəs","あいまいな","His answer was ambiguous.","彼の答えはあいまいだった。"],
+["annual","形","ˈænjuəl","年に一度の","We attend the annual festival.","私たちは毎年の祭りに行く。"],
+["apparent","形","əˈpærənt","明らかな","It was apparent that she was tired.","彼女が疲れているのは明らかだった。"],
+["appropriate","形","əˈproʊpriət","ふさわしい","Wear appropriate clothes.","ふさわしい服を着なさい。"],
+["arbitrary","形","ˈɑːrbətrɛri","恣意的な","The choice seemed arbitrary.","その選択は恣意的に思えた。"],
+["authentic","形","ɔːˈθɛntɪk","本物の","We ate authentic Italian food.","本場のイタリア料理を食べた。"],
+["bare","形","bɛr","むき出しの","He walked in his bare feet.","彼ははだしで歩いた。"],
+["barren","形","ˈbærən","不毛の","Nothing grows on the barren land.","その不毛の地には何も育たない。"],
+["brief","形","briːf","短い・簡潔な","Please give a brief summary.","簡単な要約をお願いします。"],
+["brilliant","形","ˈbrɪljənt","すばらしい・輝く","That's a brilliant idea.","それはすばらしい考えだ。"],
+["chronic","形","ˈkrɑːnɪk","慢性の","He suffers from chronic back pain.","彼は慢性の腰痛に悩んでいる。"],
+["coherent","形","koʊˈhɪrənt","筋の通った","She gave a coherent explanation.","彼女は筋の通った説明をした。"],
+["commercial","形","kəˈmɜːrʃəl","商業の","The film was a commercial success.","その映画は興行的に成功した。"],
+["compatible","形","kəmˈpætəbəl","互換性のある","This app is compatible with my phone.","このアプリは私の携帯に対応している。"],
+["competent","形","ˈkɑːmpətənt","有能な","She is a competent manager.","彼女は有能な管理者だ。"],
+["compulsory","形","kəmˈpʌlsəri","義務的な","English is a compulsory subject.","英語は必修科目だ。"],
+["considerable","形","kənˈsɪdərəbəl","かなりの","It took considerable time.","かなりの時間がかかった。"],
+["considerate","形","kənˈsɪdərət","思いやりのある","It was considerate of you to call.","電話をくれるとは思いやりがありますね。"],
+["consistent","形","kənˈsɪstənt","一貫した","His grades are consistent.","彼の成績は安定している。"],
+["contemporary","形","kənˈtɛmpərɛri","現代の","I like contemporary art.","私は現代美術が好きだ。"],
+["controversial","形","ˌkɑːntrəˈvɜːrʃəl","論争を呼ぶ","It is a controversial topic.","それは議論の分かれる話題だ。"],
+["conventional","形","kənˈvɛnʃənəl","従来の","This differs from conventional methods.","これは従来の方法と違う。"],
+["crucial","形","ˈkruːʃəl","極めて重要な","Timing is crucial.","タイミングが決定的に重要だ。"],
+["dense","形","dɛns","密な・濃い","We drove through dense fog.","濃い霧の中を運転した。"],
+["dependent","形","dɪˈpɛndənt","依存している","The town is dependent on tourism.","その町は観光に依存している。"],
+["deliberate","形","dɪˈlɪbərət","故意の・慎重な","It was a deliberate lie.","それは意図的なうそだった。"],
+["delicate","形","ˈdɛlɪkət","繊細な","The glass is very delicate.","そのグラスはとても繊細だ。"],
+["desperate","形","ˈdɛspərət","必死の","He made a desperate effort.","彼は必死の努力をした。"],
+["distinct","形","dɪˈstɪŋkt","はっきり異なる","The two words have distinct meanings.","その2語は意味が明確に違う。"],
+["diverse","形","dəˈvɜːrs","多様な","The city has a diverse population.","その都市の住民は多様だ。"],
+["domestic","形","dəˈmɛstɪk","国内の・家庭の","Domestic flights were canceled.","国内線が欠航になった。"],
+["drastic","形","ˈdræstɪk","思い切った","We need drastic changes.","抜本的な変化が必要だ。"],
+["durable","形","ˈdʊrəbəl","耐久性のある","This bag is light and durable.","このかばんは軽くて丈夫だ。"],
+["economical","形","ˌɛkəˈnɑːmɪkəl","経済的な・節約になる","A small car is more economical.","小型車のほうが経済的だ。"],
+["efficient","形","ɪˈfɪʃənt","効率のよい","The new engine is more efficient.","新型エンジンは効率がよい。"],
+["elaborate","形","ɪˈlæbərət","手の込んだ","They made elaborate plans.","彼らは入念な計画を立てた。"],
+["eligible","形","ˈɛlɪdʒəbəl","資格がある","You are eligible for a discount.","あなたは割引の対象です。"],
+["eminent","形","ˈɛmɪnənt","著名な","He is an eminent scientist.","彼は著名な科学者だ。"],
+["evident","形","ˈɛvɪdənt","明白な","Her joy was evident.","彼女の喜びは明らかだった。"],
+["excessive","形","ɪkˈsɛsɪv","過度の","Excessive exercise can be harmful.","過度の運動は害になることがある。"],
+["exclusive","形","ɪkˈskluːsɪv","独占的な・高級な","This offer is exclusive to members.","この特典は会員限定です。"],
+["explicit","形","ɪkˈsplɪsɪt","明確な","He gave explicit instructions.","彼ははっきりした指示を出した。"],
+["extensive","形","ɪkˈstɛnsɪv","広範囲の","The fire caused extensive damage.","火事は広範囲に被害を与えた。"],
+["external","形","ɪkˈstɜːrnəl","外部の","This cream is for external use only.","このクリームは外用専用です。"],
+["extinct","形","ɪkˈstɪŋkt","絶滅した","Dinosaurs are extinct.","恐竜は絶滅している。"],
+["extraordinary","形","ɪkˈstrɔːrdənɛri","並外れた","She has an extraordinary memory.","彼女は並外れた記憶力を持つ。"],
+["fatal","形","ˈfeɪtəl","致命的な","It was a fatal accident.","それは死亡事故だった。"],
+["feasible","形","ˈfiːzəbəl","実行可能な","Is the plan feasible?","その計画は実行可能ですか。"],
+["fertile","形","ˈfɜːrtəl","肥沃な","The valley has fertile soil.","その谷は土が肥えている。"],
+["fierce","形","fɪrs","激しい・どう猛な","Competition is fierce.","競争は激しい。"],
+["financial","形","faɪˈnænʃəl","財政の・金銭的な","He needs financial support.","彼は金銭的な支援を必要としている。"],
+["fragile","形","ˈfrædʒəl","壊れやすい","The box says \"fragile.\"","箱には「割れ物注意」と書いてある。"],
+["fundamental","形","ˌfʌndəˈmɛntəl","根本的な","Freedom is a fundamental right.","自由は基本的な権利だ。"],
+["genetic","形","dʒəˈnɛtɪk","遺伝の","The disease has a genetic cause.","その病気には遺伝的な原因がある。"],
+["genuine","形","ˈdʒɛnjuɪn","本物の・心からの","This bag is genuine leather.","このかばんは本革だ。"],
+["gloomy","形","ˈɡluːmi","陰気な","It was a gloomy day.","どんよりした一日だった。"],
+["gorgeous","形","ˈɡɔːrdʒəs","豪華な・すばらしい","What a gorgeous view!","なんてすばらしい眺めだろう。"],
+["gradual","形","ˈɡrædʒuəl","徐々の","We saw a gradual improvement.","徐々に改善が見られた。"],
+["harsh","形","hɑːrʃ","厳しい","They survived the harsh winter.","彼らは厳しい冬を越した。"],
+["hollow","形","ˈhɑːloʊ","空洞の","The tree trunk is hollow.","その木の幹は空洞だ。"],
+["hostile","形","ˈhɑːstəl","敵対的な","He gave me a hostile look.","彼は敵意のある目で私を見た。"],
+["humble","形","ˈhʌmbəl","謙虚な","She remained humble after winning.","彼女は優勝後も謙虚だった。"],
+["identical","形","aɪˈdɛntɪkəl","まったく同じ","The two copies are identical.","2つのコピーは全く同じだ。"],
+["immense","形","ɪˈmɛns","莫大な","The project cost an immense sum.","その事業には莫大な費用がかかった。"],
+["imminent","形","ˈɪmɪnənt","差し迫った","A storm is imminent.","嵐が迫っている。"],
+["immune","形","ɪˈmjuːn","免疫がある","He is immune to the disease.","彼はその病気に免疫がある。"],
+["implicit","形","ɪmˈplɪsɪt","暗黙の","There was an implicit agreement.","暗黙の了解があった。"],
+["impressive","形","ɪmˈprɛsɪv","印象的な","Her speech was impressive.","彼女のスピーチは見事だった。"],
+["inadequate","形","ɪnˈædɪkwət","不十分な","The supply is inadequate.","供給は不十分だ。"],
+["incredible","形","ɪnˈkrɛdəbəl","信じられない","The speed was incredible.","その速さは信じられないほどだった。"],
+["indifferent","形","ɪnˈdɪfrənt","無関心な","He is indifferent to fashion.","彼は流行に無関心だ。"],
+["indispensable","形","ˌɪndɪˈspɛnsəbəl","不可欠な","Water is indispensable to life.","水は生命に不可欠だ。"],
+["inevitable","形","ɪnˈɛvɪtəbəl","避けられない","Change is inevitable.","変化は避けられない。"],
+["infectious","形","ɪnˈfɛkʃəs","感染性の","Colds are highly infectious.","風邪は非常にうつりやすい。"],
+["inferior","形","ɪnˈfɪriər","劣った","This brand is inferior to that one.","このブランドはあれより劣る。"],
+["inherent","形","ɪnˈhɪrənt","本来備わった","Every job has inherent risks.","どの仕事にも固有の危険がある。"],
+["initial","形","ɪˈnɪʃəl","最初の","Our initial plan failed.","最初の計画は失敗した。"],
+["innate","形","ɪˈneɪt","生まれつきの","She has an innate sense of rhythm.","彼女には生まれつきのリズム感がある。"],
+["integral","形","ˈɪntəɡrəl","不可欠な","Sleep is integral to health.","睡眠は健康に欠かせない。"],
+["intense","形","ɪnˈtɛns","激しい・強烈な","The heat was intense.","暑さは強烈だった。"],
+["internal","形","ɪnˈtɜːrnəl","内部の","The company did an internal check.","会社は内部点検をした。"],
+["intricate","形","ˈɪntrɪkət","入り組んだ","The watch has an intricate design.","その時計は精巧な造りだ。"],
+["invaluable","形","ɪnˈvæljuəbəl","非常に貴重な","Your help was invaluable.","あなたの助けは本当に貴重でした。"],
+["irrelevant","形","ɪˈrɛləvənt","無関係な","That is irrelevant to our topic.","それは本題と関係ない。"],
+["legitimate","形","ləˈdʒɪtəmət","正当な","He had a legitimate reason.","彼には正当な理由があった。"],
+["liberal","形","ˈlɪbərəl","寛大な・自由主義の","Her parents are quite liberal.","彼女の両親はとても寛容だ。"],
+["literal","形","ˈlɪtərəl","文字どおりの","What is the literal meaning?","文字どおりの意味は何ですか。"],
+["logical","形","ˈlɑːdʒɪkəl","論理的な","It was a logical choice.","それは理にかなった選択だった。"],
+["magnificent","形","mæɡˈnɪfəsənt","壮大な","The castle was magnificent.","その城は壮麗だった。"],
+["mandatory","形","ˈmændətɔːri","強制の","Helmets are mandatory here.","ここではヘルメット着用が義務だ。"],
+["massive","形","ˈmæsɪv","巨大な・大量の","A massive rock blocked the road.","巨大な岩が道をふさいだ。"],
+["mature","形","məˈtʃʊr","成熟した","He is mature for his age.","彼は年の割に大人びている。"],
+["meaningful","形","ˈmiːnɪŋfəl","意義のある","I want to do meaningful work.","意義のある仕事がしたい。"],
+["moderate","形","ˈmɑːdərət","適度な","Moderate exercise is good for you.","適度な運動は体によい。"],
+["modest","形","ˈmɑːdəst","控えめな・謙虚な","He is modest about his success.","彼は成功を鼻にかけない。"],
+["monotonous","形","məˈnɑːtənəs","単調な","The work is monotonous.","その仕事は単調だ。"],
+["moral","形","ˈmɔːrəl","道徳的な","It is a moral question.","それは道徳上の問題だ。"],
+["mutual","形","ˈmjuːtʃuəl","相互の","We have mutual respect.","私たちは互いに尊敬している。"],
+["naive","形","naɪˈiːv","世間知らずの","It was naive of me to believe him.","彼を信じたのは甘かった。"],
+["neutral","形","ˈnuːtrəl","中立の","Switzerland remained neutral.","スイスは中立を保った。"],
+["notable","形","ˈnoʊtəbəl","注目に値する","There was a notable change.","目立った変化があった。"],
+["numerous","形","ˈnuːmərəs","多数の","He has won numerous prizes.","彼は数多くの賞を取った。"],
+["obscure","形","əbˈskjʊr","世に知られていない","He is an obscure poet.","彼は無名の詩人だ。"],
+["obsolete","形","ˌɑːbsəˈliːt","時代遅れの","The old system is now obsolete.","古いシステムは今や時代遅れだ。"],
+["optimistic","形","ˌɑːptəˈmɪstɪk","楽観的な","I'm optimistic about the future.","私は将来を楽観している。"],
+["outstanding","形","aʊtˈstændɪŋ","傑出した","She is an outstanding player.","彼女は傑出した選手だ。"],
+["permanent","形","ˈpɜːrmənənt","永久の","He is looking for a permanent job.","彼は正社員の職を探している。"],
+["pessimistic","形","ˌpɛsəˈmɪstɪk","悲観的な","Don't be so pessimistic.","そんなに悲観しないで。"],
+["plausible","形","ˈplɔːzəbəl","もっともらしい","His excuse sounds plausible.","彼の言い訳はもっともらしい。"],
+["portable","形","ˈpɔːrtəbəl","持ち運びできる","I bought a portable charger.","携帯充電器を買った。"],
+["potent","形","ˈpoʊtənt","強力な","This is a potent medicine.","これは強い薬だ。"],
+["precise","形","prɪˈsaɪs","正確な・精密な","We need precise measurements.","正確な測定値が必要だ。"],
+["predominant","形","prɪˈdɑːmɪnənt","主な・優勢な","Green is the predominant color.","緑が主な色だ。"],
+["preliminary","形","prɪˈlɪmɪnɛri","予備の","These are preliminary results.","これは暫定的な結果だ。"],
+["prevalent","形","ˈprɛvələnt","広く行き渡った","The custom is prevalent in Asia.","その習慣はアジアで広く見られる。"],
+["primary","形","ˈpraɪmɛri","第一の・主要な","Our primary goal is safety.","第一の目標は安全だ。"],
+["primitive","形","ˈprɪmətɪv","原始的な","They used primitive tools.","彼らは原始的な道具を使った。"],
+["profound","形","prəˈfaʊnd","深い・重大な","The book had a profound effect on me.","その本は私に深い影響を与えた。"],
+["prominent","形","ˈprɑːmɪnənt","目立つ・著名な","He is a prominent lawyer.","彼は著名な弁護士だ。"],
+["prosperous","形","ˈprɑːspərəs","繁栄している","It is a prosperous town.","そこは栄えている町だ。"],
+["punctual","形","ˈpʌŋktʃuəl","時間を守る","She is always punctual.","彼女はいつも時間に正確だ。"],
+["radical","形","ˈrædɪkəl","急進的な・根本的な","The plan calls for radical reform.","その案は抜本改革を求めている。"],
+["random","形","ˈrændəm","無作為の","The names were chosen at random.","名前は無作為に選ばれた。"],
+["rational","形","ˈræʃənəl","合理的な","We need a rational decision.","合理的な判断が必要だ。"],
+["reckless","形","ˈrɛkləs","無謀な","Reckless driving is dangerous.","無謀運転は危険だ。"],
+["redundant","形","rɪˈdʌndənt","余分な","Remove redundant words.","余分な語を削りなさい。"],
+["relevant","形","ˈrɛləvənt","関連のある","Bring any relevant documents.","関係書類を持ってきてください。"],
+["reluctant","形","rɪˈlʌktənt","気が進まない","He was reluctant to speak.","彼は話すのをしぶった。"],
+["remarkable","形","rɪˈmɑːrkəbəl","注目すべき","She made remarkable progress.","彼女は目覚ましい進歩を遂げた。"],
+["renewable","形","rɪˈnuːəbəl","再生可能な","Wind is a renewable energy source.","風は再生可能エネルギー源だ。"],
+["resistant","形","rɪˈzɪstənt","抵抗力のある","This fabric is water resistant.","この生地は耐水性がある。"],
+["respective","形","rɪˈspɛktɪv","それぞれの","They returned to their respective homes.","彼らはそれぞれの家に帰った。"],
+["ridiculous","形","rɪˈdɪkjələs","ばかげた","What a ridiculous idea!","なんてばかげた考えだ。"],
+["rigid","形","ˈrɪdʒɪd","堅い・厳格な","The school has rigid rules.","その学校は規則が厳しい。"],
+["rural","形","ˈrʊrəl","田舎の","She grew up in a rural area.","彼女は農村地域で育った。"],
+["secure","形","sɪˈkjʊr","安全な・安定した","Keep your money in a secure place.","お金は安全な場所に保管しなさい。"],
+["significant","形","sɪɡˈnɪfɪkənt","重要な・かなりの","There was a significant increase.","大幅な増加があった。"],
+["sincere","形","sɪnˈsɪr","誠実な・心からの","Please accept my sincere apology.","心からおわびします。"],
+["skeptical","形","ˈskɛptɪkəl","懐疑的な","I'm skeptical about the news.","そのニュースには懐疑的だ。"],
+["sophisticated","形","səˈfɪstɪkeɪtəd","精巧な・洗練された","The plane uses sophisticated technology.","その飛行機は高度な技術を使っている。"],
+["spacious","形","ˈspeɪʃəs","広々とした","The room is bright and spacious.","その部屋は明るくて広い。"],
+["spontaneous","形","spɑːnˈteɪniəs","自然に起こる・自発的な","The crowd burst into spontaneous applause.","観衆から自然と拍手が起きた。"],
+["stable","形","ˈsteɪbəl","安定した","Prices remain stable.","物価は安定している。"],
+["steep","形","stiːp","急な","We climbed a steep hill.","急な坂を登った。"],
+["stubborn","形","ˈstʌbərn","頑固な","My grandfather is very stubborn.","祖父はとても頑固だ。"],
+["subtle","形","ˈsʌtəl","微妙な","There is a subtle difference.","微妙な違いがある。"],
+["superficial","形","ˌsuːpərˈfɪʃəl","表面的な","The wound is only superficial.","傷は表面だけだ。"],
+["superior","形","suˈpɪriər","優れた","This model is superior to the old one.","この型は旧型より優れている。"],
+["sustainable","形","səˈsteɪnəbəl","持続可能な","We need sustainable development.","持続可能な開発が必要だ。"],
+["tedious","形","ˈtiːdiəs","退屈な","Filling in forms is tedious.","書類記入は退屈だ。"],
+["temporary","形","ˈtɛmpərɛri","一時的な","This is a temporary solution.","これは一時しのぎの解決策だ。"],
+["thorough","形","ˈθɜːroʊ","徹底的な","The police made a thorough search.","警察は徹底的に捜索した。"],
+["timid","形","ˈtɪmɪd","臆病な","The child is timid with strangers.","その子は人見知りだ。"],
+["tremendous","形","trəˈmɛndəs","途方もない","It takes a tremendous effort.","それには大変な努力がいる。"],
+["trivial","形","ˈtrɪviəl","ささいな","Don't fight over trivial things.","ささいなことで争わないで。"],
+["ultimate","形","ˈʌltəmət","最終的な・究極の","Our ultimate goal is peace.","究極の目標は平和だ。"],
+["unanimous","形","juˈnænəməs","全員一致の","The vote was unanimous.","採決は全員一致だった。"],
+["uniform","形","ˈjuːnəfɔːrm","均一の","The boxes are uniform in size.","箱の大きさは均一だ。"],
+["unprecedented","形","ʌnˈprɛsədɛntɪd","前例のない","We face an unprecedented crisis.","前例のない危機に直面している。"],
+["urban","形","ˈɜːrbən","都市の","Urban life can be stressful.","都会の生活はストレスが多いことがある。"],
+["vague","形","veɪɡ","漠然とした","I have only a vague memory of it.","それはぼんやりとしか覚えていない。"],
+["valid","形","ˈvælɪd","有効な","The ticket is valid for one day.","その切符は1日間有効です。"],
+["vast","形","væst","広大な","The desert is vast.","その砂漠は広大だ。"],
+["versatile","形","ˈvɜːrsətəl","多才な・用途の広い","Rice is a versatile food.","米は用途の広い食材だ。"],
+["vertical","形","ˈvɜːrtɪkəl","垂直の","Draw a vertical line.","縦線を引きなさい。"],
+["vigorous","形","ˈvɪɡərəs","精力的な・激しい","He takes vigorous exercise.","彼は激しい運動をする。"],
+["vital","形","ˈvaɪtəl","不可欠な","Good communication is vital.","良好な意思疎通が欠かせない。"],
+["vivid","形","ˈvɪvɪd","鮮やかな","I had a vivid dream.","鮮明な夢を見た。"],
+["voluntary","形","ˈvɑːləntɛri","自発的な","Attendance is voluntary.","出席は任意です。"],
+["vulnerable","形","ˈvʌlnərəbəl","傷つきやすい・弱い","Babies are vulnerable to disease.","赤ちゃんは病気にかかりやすい。"],
+["widespread","形","ˈwaɪdsprɛd","広範囲に及ぶ","There is widespread concern.","懸念が広がっている。"],
+["accordingly","副","əˈkɔːrdɪŋli","それに応じて","Check the weather and dress accordingly.","天気を確認してそれに合う服を着なさい。"],
+["afterward","副","ˈæftərwərd","その後で","We ate and went out afterward.","食事をして、その後出かけた。"],
+["altogether","副","ˌɔːltəˈɡɛðər","まったく・全部で","I'm not altogether sure.","まったく確信があるわけではない。"],
+["approximately","副","əˈprɑːksəmətli","およそ","The trip takes approximately two hours.","その旅はおよそ2時間かかる。"],
+["barely","副","ˈbɛrli","かろうじて","I barely caught the train.","かろうじて電車に間に合った。"],
+["consequently","副","ˈkɑːnsəkwɛntli","その結果","He overslept and consequently was late.","彼は寝過ごし、その結果遅刻した。"],
+["deliberately","副","dɪˈlɪbərətli","わざと","She deliberately ignored me.","彼女はわざと私を無視した。"],
+["entirely","副","ɪnˈtaɪərli","完全に","That is an entirely different matter.","それはまったく別の問題だ。"],
+["furthermore","副","ˈfɜːrðərmɔːr","さらに","It's cheap and, furthermore, useful.","安いうえに役に立つ。"],
+["hence","副","hɛns","それゆえに","It was handmade, hence the high price.","手作りなので値段が高い。"],
+["increasingly","副","ɪnˈkriːsɪŋli","ますます","Jobs are increasingly hard to find.","仕事を見つけるのはますます難しい。"],
+["initially","副","ɪˈnɪʃəli","当初は","Initially, I didn't like the city.","当初はその町が好きではなかった。"],
+["likewise","副","ˈlaɪkwaɪz","同様に","He left early, and I did likewise.","彼は早く帰り、私も同じようにした。"],
+["merely","副","ˈmɪrli","単に","I was merely joking.","ほんの冗談だったんだ。"],
+["moreover","副","mɔːrˈoʊvər","そのうえ","The room is small; moreover, it's noisy.","部屋は狭く、そのうえうるさい。"],
+["namely","副","ˈneɪmli","つまり・すなわち","Only one person knew, namely me.","知っていたのは一人、つまり私だけだ。"],
+["nevertheless","副","ˌnɛvərðəˈlɛs","それにもかかわらず","It was raining; nevertheless, we went.","雨だったが、それでも出かけた。"],
+["nonetheless","副","ˌnʌnðəˈlɛs","それでもなお","It's risky, but nonetheless worth trying.","危険だが、それでも試す価値がある。"],
+["notably","副","ˈnoʊtəbli","特に・著しく","Many birds, notably swans, come here.","多くの鳥、特に白鳥がここに来る。"],
+["presumably","副","prɪˈzuːməbli","おそらく","Presumably, he missed the bus.","おそらく彼はバスに乗り遅れたのだろう。"],
+["primarily","副","praɪˈmɛrəli","主として","The site is aimed primarily at students.","そのサイトは主に学生向けだ。"],
+["scarcely","副","ˈskɛrsli","ほとんど～ない","I could scarcely hear him.","彼の声はほとんど聞こえなかった。"],
+["seemingly","副","ˈsiːmɪŋli","見たところ","It was a seemingly easy question.","一見簡単そうな問題だった。"],
+["solely","副","ˈsoʊlli","もっぱら・単独で","He is solely responsible.","責任は彼一人にある。"],
+["subsequently","副","ˈsʌbsəkwəntli","その後","She subsequently became a doctor.","彼女はその後、医者になった。"],
+["thereby","副","ˌðɛrˈbaɪ","それによって","He sold the house, thereby paying his debt.","彼は家を売り、それで借金を返した。"],
+["thus","副","ðʌs","したがって","Sales fell; thus, profits declined.","売上が落ち、したがって利益も減った。"],
+["virtually","副","ˈvɜːrtʃuəli","事実上・ほとんど","The town was virtually empty.","町はほとんど無人だった。"],
+["account for","熟","əˈkaʊnt fɔːr","説明する・(割合を)占める","Women account for half of the staff.","女性は職員の半分を占める。"],
+["adapt to","熟","əˈdæpt tuː","～に適応する","You will soon adapt to the climate.","すぐに気候に慣れますよ。"],
+["add up to","熟","æd ʌp tuː","合計で～になる","The bills add up to ten thousand yen.","請求は合計1万円になる。"],
+["as far as","熟","æz fɑːr æz","～する限り","As far as I know, he is honest.","私の知る限り、彼は正直だ。"],
+["as long as","熟","æz lɔːŋ æz","～する限り・～さえすれば","You can stay as long as you are quiet.","静かにしているならいてもいい。"],
+["as opposed to","熟","æz əˈpoʊzd tuː","～とは対照的に","I like tea as opposed to coffee.","コーヒーより紅茶が好きだ。"],
+["at any rate","熟","æt ˈɛni reɪt","とにかく","At any rate, we are safe.","とにかく私たちは無事だ。"],
+["at the cost of","熟","æt ðə kɔːst ʌv","～を犠牲にして","He worked hard at the cost of his health.","彼は健康を犠牲にして働いた。"],
+["at the mercy of","熟","æt ðə ˈmɜːrsi ʌv","～のなすがままで","The boat was at the mercy of the waves.","船は波のなすがままだった。"],
+["attribute A to B","熟","əˈtrɪbjuːt tuː","AをBのおかげだと考える","She attributes her success to luck.","彼女は成功を運のおかげだと考える。"],
+["be accustomed to","熟","bi əˈkʌstəmd tuː","～に慣れている","I'm accustomed to getting up early.","早起きには慣れている。"],
+["be anxious to do","熟","bi ˈæŋkʃəs tuː duː","しきりに～したがる","He is anxious to meet you.","彼はあなたにとても会いたがっている。"],
+["be apt to do","熟","bi æpt tuː duː","～しがちである","Children are apt to forget things.","子どもは物を忘れがちだ。"],
+["be bound to do","熟","bi baʊnd tuː duː","きっと～する","You are bound to succeed.","君はきっと成功する。"],
+["be committed to","熟","bi kəˈmɪtəd tuː","～に全力を注いでいる","We are committed to protecting nature.","私たちは自然保護に尽力している。"],
+["be concerned about","熟","bi kənˈsɜːrnd əˈbaʊt","～を心配している","I'm concerned about your health.","あなたの健康が心配だ。"],
+["be entitled to","熟","bi ɪnˈtaɪtəld tuː","～の権利がある","You are entitled to a refund.","返金を受ける権利があります。"],
+["be indifferent to","熟","bi ɪnˈdɪfrənt tuː","～に無関心である","He is indifferent to money.","彼はお金に無関心だ。"],
+["be liable to","熟","bi ˈlaɪəbəl tuː","～しがちだ・責任がある","Metal is liable to rust.","金属はさびやすい。"],
+["be subject to","熟","bi ˈsʌbdʒɪkt tuː","～を受けやすい・～次第だ","Prices are subject to change.","価格は変更されることがあります。"],
+["be superior to","熟","bi suˈpɪriər tuː","～より優れている","This camera is superior to mine.","このカメラは私のより優れている。"],
+["be tired of","熟","bi ˈtaɪərd ʌv","～にうんざりしている","I'm tired of waiting.","待つのはもううんざりだ。"],
+["be willing to do","熟","bi ˈwɪlɪŋ tuː duː","進んで～する","I'm willing to help you.","喜んでお手伝いします。"],
+["be worthy of","熟","bi ˈwɜːrði ʌv","～に値する","The work is worthy of praise.","その作品は称賛に値する。"],
+["bear in mind","熟","bɛr ɪn maɪnd","心に留める","Bear in mind that prices may rise.","値上がりの可能性を覚えておいて。"],
+["break down","熟","breɪk daʊn","故障する","My car broke down on the highway.","高速道路で車が故障した。"],
+["break into","熟","breɪk ˈɪntuː","～に侵入する","Someone broke into our house.","何者かが家に侵入した。"],
+["break out","熟","breɪk aʊt","(戦争・火事が)起こる","A fire broke out last night.","昨夜、火事が起きた。"],
+["break up with","熟","breɪk ʌp wɪð","～と別れる","She broke up with her boyfriend.","彼女は恋人と別れた。"],
+["bring about","熟","brɪŋ əˈbaʊt","引き起こす","Computers brought about great changes.","コンピューターは大きな変化をもたらした。"],
+["bring up","熟","brɪŋ ʌp","育てる・話題に出す","She was brought up by her aunt.","彼女はおばに育てられた。"],
+["by all means","熟","baɪ ɔːl miːnz","ぜひとも・もちろん","By all means, come and see us.","ぜひ遊びに来てください。"],
+["by chance","熟","baɪ tʃæns","偶然に","I met her by chance.","彼女に偶然会った。"],
+["by no means","熟","baɪ noʊ miːnz","決して～ない","It is by no means easy.","それは決して簡単ではない。"],
+["carry on","熟","ˈkæri ɑːn","続ける","Carry on with your work.","仕事を続けてください。"],
+["carry out","熟","ˈkæri aʊt","実行する","They carried out the experiment.","彼らはその実験を行った。"],
+["catch on","熟","kætʃ ɑːn","流行する・理解する","The new style caught on quickly.","新しいスタイルはすぐに流行した。"],
+["come across","熟","kʌm əˈkrɔːs","偶然出会う","I came across an old photo.","古い写真をたまたま見つけた。"],
+["come about","熟","kʌm əˈbaʊt","起こる","How did the accident come about?","その事故はどうして起きたのですか。"],
+["come into effect","熟","kʌm ˈɪntuː ɪˈfɛkt","発効する","The law comes into effect in April.","その法律は4月に施行される。"],
+["come to an end","熟","kʌm tuː ən ɛnd","終わる","The long war came to an end.","長い戦争が終わった。"],
+["come up to","熟","kʌm ʌp tuː","～に達する","The film didn't come up to my expectations.","その映画は期待に届かなかった。"],
+["consist of","熟","kənˈsɪst ʌv","～から成る","The team consists of five members.","チームは5人から成る。"],
+["count on","熟","kaʊnt ɑːn","～を当てにする","You can count on me.","私を頼りにしていいよ。"],
+["cut down on","熟","kʌt daʊn ɑːn","～を減らす","I need to cut down on sugar.","砂糖を控える必要がある。"],
+["deal with","熟","diːl wɪð","～に対処する","We must deal with this problem.","この問題に対処しなければならない。"],
+["die out","熟","daɪ aʊt","絶滅する","Many old customs are dying out.","多くの古い習慣が消えつつある。"],
+["do away with","熟","duː əˈweɪ wɪð","廃止する","They did away with the old rule.","彼らは古い規則を廃止した。"],
+["do without","熟","duː wɪðˈaʊt","～なしで済ます","I can't do without coffee.","コーヒーなしではいられない。"],
+["drop out of","熟","drɑːp aʊt ʌv","～を中退する・脱落する","He dropped out of college.","彼は大学を中退した。"],
+["end up","熟","ɛnd ʌp","結局～になる","We ended up staying home.","結局、家にいることになった。"],
+["fall behind","熟","fɔːl bɪˈhaɪnd","遅れをとる","Don't fall behind in your studies.","勉強で遅れないように。"],
+["figure out","熟","ˈfɪɡjər aʊt","理解する・解決する","I can't figure out this problem.","この問題が解けない。"],
+["fill in for","熟","fɪl ɪn fɔːr","～の代わりを務める","Can you fill in for me today?","今日、代わりを頼めますか。"],
+["get over","熟","ɡɛt ˈoʊvər","乗り越える・回復する","It took weeks to get over the flu.","インフルエンザから回復するのに数週間かかった。"],
+["get rid of","熟","ɡɛt rɪd ʌv","～を取り除く","I want to get rid of this old sofa.","この古いソファを処分したい。"],
+["get through","熟","ɡɛt θruː","切り抜ける・終える","We got through the hard times.","私たちはつらい時期を切り抜けた。"],
+["give in","熟","ɡɪv ɪn","屈する・提出する","He finally gave in to their demands.","彼はついに要求に屈した。"],
+["give off","熟","ɡɪv ɔːf","(におい・熱を)発する","The flowers give off a sweet smell.","その花は甘い香りを放つ。"],
+["give rise to","熟","ɡɪv raɪz tuː","～を引き起こす","The news gave rise to rumors.","その知らせはうわさを呼んだ。"],
+["go over","熟","ɡoʊ ˈoʊvər","見直す","Let's go over the plan again.","もう一度計画を確認しよう。"],
+["go through","熟","ɡoʊ θruː","経験する","She went through a lot of pain.","彼女は多くの苦しみを経験した。"],
+["hand down","熟","hænd daʊn","(後世に)伝える","The recipe was handed down to me.","そのレシピは私に受け継がれた。"],
+["hand in","熟","hænd ɪn","提出する","Hand in your homework now.","今、宿題を提出しなさい。"],
+["have access to","熟","hæv ˈæksɛs tuː","～を利用できる","All rooms have access to the internet.","全室でインターネットが使える。"],
+["hold back","熟","hoʊld bæk","抑える・ためらう","She held back her tears.","彼女は涙をこらえた。"],
+["hold on to","熟","hoʊld ɑːn tuː","～をつかんで離さない","Hold on to the handrail.","手すりにつかまってください。"],
+["in accordance with","熟","ɪn əˈkɔːrdəns wɪð","～に従って","Act in accordance with the rules.","規則に従って行動しなさい。"],
+["in charge of","熟","ɪn tʃɑːrdʒ ʌv","～を担当して","She is in charge of the project.","彼女はその事業の責任者だ。"],
+["in contrast to","熟","ɪn ˈkɑːntræst tuː","～と対照的に","In contrast to me, he is shy.","私と違って彼は内気だ。"],
+["in favor of","熟","ɪn ˈfeɪvər ʌv","～に賛成して","I'm in favor of the plan.","その計画に賛成です。"],
+["in honor of","熟","ɪn ˈɑːnər ʌv","～に敬意を表して","A party was held in honor of the guest.","来賓をたたえて会が開かれた。"],
+["in light of","熟","ɪn laɪt ʌv","～を考慮して","In light of the news, we changed plans.","その知らせを受けて計画を変えた。"],
+["in regard to","熟","ɪn rɪˈɡɑːrd tuː","～に関して","I'm writing in regard to your order.","ご注文の件でご連絡します。"],
+["in terms of","熟","ɪn tɜːrmz ʌv","～の観点から","In terms of price, this is better.","価格の点ではこちらがよい。"],
+["in the long run","熟","ɪn ðə lɔːŋ rʌn","長い目で見れば","It will save money in the long run.","長い目で見れば節約になる。"],
+["in turn","熟","ɪn tɜːrn","順番に・今度は","We introduced ourselves in turn.","私たちは順に自己紹介した。"],
+["in vain","熟","ɪn veɪn","むだに","We searched for the key in vain.","鍵を探したがむだだった。"],
+["lay off","熟","leɪ ɔːf","一時解雇する","The factory laid off many workers.","工場は多くの従業員を解雇した。"],
+["live up to","熟","lɪv ʌp tuː","(期待に)応える","She lived up to our expectations.","彼女は私たちの期待に応えた。"],
+["look down on","熟","lʊk daʊn ɑːn","見下す","Never look down on others.","決して他人を見下してはいけない。"],
+["look forward to","熟","lʊk ˈfɔːrwərd tuː","～を楽しみに待つ","I look forward to seeing you.","お会いするのを楽しみにしています。"],
+["look into","熟","lʊk ˈɪntuː","調査する","The police will look into the case.","警察はその件を調べる。"],
+["look up to","熟","lʊk ʌp tuː","尊敬する","I look up to my older brother.","私は兄を尊敬している。"],
+["make do with","熟","meɪk duː wɪð","～で間に合わせる","We had to make do with one room.","一部屋で間に合わせるしかなかった。"],
+["make out","熟","meɪk aʊt","理解する・見分ける","I couldn't make out what he said.","彼の言葉が聞き取れなかった。"],
+["make up for","熟","meɪk ʌp fɔːr","埋め合わせる","He worked late to make up for lost time.","彼は遅れを取り戻すため残業した。"],
+["meet the needs of","熟","miːt ðə niːdz ʌv","～の要望を満たす","We try to meet the needs of customers.","お客様の要望に応えるよう努めています。"],
+["no longer","熟","noʊ ˈlɔːŋɡər","もはや～ない","He no longer lives here.","彼はもうここに住んでいない。"],
+["on behalf of","熟","ɑːn bɪˈhæf ʌv","～を代表して","I thank you on behalf of the team.","チームを代表して感謝します。"],
+["on the contrary","熟","ɑːn ðə ˈkɑːntrɛri","それどころか","On the contrary, I enjoyed it.","それどころか、楽しかったです。"],
+["on the verge of","熟","ɑːn ðə vɜːrdʒ ʌv","～の寸前で","She was on the verge of tears.","彼女は今にも泣きそうだった。"],
+["pass away","熟","pæs əˈweɪ","亡くなる","His grandmother passed away last year.","彼の祖母は昨年亡くなった。"],
+["pass out","熟","pæs aʊt","気を失う・配る","He passed out from the heat.","彼は暑さで気を失った。"],
+["pay off","熟","peɪ ɔːf","成果を生む・完済する","Your hard work will pay off.","努力は報われるよ。"],
+["point out","熟","pɔɪnt aʊt","指摘する","She pointed out my mistake.","彼女は私の間違いを指摘した。"],
+["pull over","熟","pʊl ˈoʊvər","車を道端に寄せる","The police told him to pull over.","警察は彼に車を寄せるよう言った。"],
+["put off","熟","pʊt ɔːf","延期する","Don't put off your homework.","宿題を後回しにしてはいけない。"],
+["put up with","熟","pʊt ʌp wɪð","我慢する","I can't put up with the noise.","その騒音には我慢できない。"],
+["refer to","熟","rɪˈfɜːr tuː","言及する・参照する","Please refer to the manual.","説明書を参照してください。"],
+["regardless of","熟","rɪˈɡɑːrdləs ʌv","～に関係なく","Everyone is welcome regardless of age.","年齢を問わず歓迎します。"],
+["resort to","熟","rɪˈzɔːrt tuː","(手段に)訴える","They should not resort to violence.","暴力に訴えるべきではない。"],
+["result in","熟","rɪˈzʌlt ɪn","結果として～になる","The storm resulted in power cuts.","嵐で停電が起きた。"],
+["run into","熟","rʌn ˈɪntuː","偶然会う・衝突する","I ran into an old friend.","旧友にばったり会った。"],
+["set aside","熟","sɛt əˈsaɪd","取っておく","Set aside some money every month.","毎月いくらか取り分けておきなさい。"],
+["set off","熟","sɛt ɔːf","出発する","We set off early in the morning.","私たちは朝早く出発した。"],
+["set up","熟","sɛt ʌp","設立する・準備する","She set up her own company.","彼女は自分の会社を設立した。"],
+["speak out","熟","spiːk aʊt","はっきり意見を言う","He spoke out against the plan.","彼はその計画に公然と反対した。"],
+["stand by","熟","stænd baɪ","味方する・待機する","My family stood by me.","家族は私の味方でいてくれた。"],
+["stand for","熟","stænd fɔːr","～を表す","What does \"UN\" stand for?","UNは何の略ですか。"],
+["stand out","熟","stænd aʊt","目立つ","Her red coat made her stand out.","赤いコートで彼女は目立った。"],
+["take advantage of","熟","teɪk ədˈvæntɪdʒ ʌv","～を利用する","Take advantage of this chance.","この機会を生かしなさい。"],
+["take after","熟","teɪk ˈæftər","～に似ている","He takes after his father.","彼は父親似だ。"],
+["take for granted","熟","teɪk fɔːr ˈɡræntəd","当然のことと思う","We take clean water for granted.","私たちはきれいな水を当たり前と思っている。"],
+["take into account","熟","teɪk ˈɪntuː əˈkaʊnt","考慮に入れる","Take the weather into account.","天候を考慮に入れなさい。"],
+["take notice of","熟","teɪk ˈnoʊtɪs ʌv","～に注意を払う","Nobody took notice of the sign.","だれも看板に気づかなかった。"],
+["take on","熟","teɪk ɑːn","引き受ける・雇う","I can't take on more work.","これ以上の仕事は引き受けられない。"],
+["take place","熟","teɪk pleɪs","行われる・起こる","The festival takes place in August.","祭りは8月に行われる。"],
+["tell apart","熟","tɛl əˈpɑːrt","見分ける","I can't tell the twins apart.","その双子は見分けがつかない。"],
+["think over","熟","θɪŋk ˈoʊvər","よく考える","Please think over our offer.","私たちの提案をよく考えてください。"],
+["turn out","熟","tɜːrn aʊt","～だと判明する","The rumor turned out to be false.","そのうわさはうそだとわかった。"],
+["turn over","熟","tɜːrn ˈoʊvər","ひっくり返す","Turn over the page.","ページをめくりなさい。"],
+["used to do","熟","juːst tuː duː","以前は～したものだ","I used to play the piano.","以前はピアノを弾いていた。"],
+["wear out","熟","wɛr aʊt","すり減らす・疲れ果てさせる","Kids wear out shoes quickly.","子どもはすぐに靴を履きつぶす。"],
+["with a view to","熟","wɪð ə vjuː tuː","～する目的で","He studies with a view to becoming a lawyer.","彼は弁護士になる目的で勉強している。"],
+["work out","熟","wɜːrk aʊt","解決する・運動する","I work out three times a week.","週3回運動している。"]
+];
+const W = DATA.map(([w,pos,ipa,ja,ex,exja]) => ({w,pos,ipa,ja,ex,exja})).sort((a,b) => a.w.localeCompare(b.w));
+const BY = new Map(W.map(x => [x.w, x]));
+// 意味が近く、4択に同時に出すと紛らわしい組
+const SYN = [["allocate", "assign"], ["abandon", "desert"], ["accomplish", "fulfill"], ["acquire", "obtain", "possess"], ["adapt", "adjust", "conform", "cope"], ["alter", "modify", "revise", "reform", "convert", "transform"], ["assess", "evaluate"], ["assure", "ensure", "guarantee"], ["conceal", "suppress"], ["construct", "assemble", "manufacture"], ["evacuate", "flee"], ["vanish", "fade", "diminish"], ["declare", "claim"], ["restrain", "restrict", "confine", "suppress", "regulate", "prohibit"], ["retain", "sustain", "conserve"], ["endure", "tolerate", "withstand", "bear"], ["emphasize", "enhance", "reinforce", "strengthen", "boost"], ["seize", "grab", "grasp", "capture"], ["generate", "yield", "emit"], ["rear", "cultivate", "foster"], ["hinder", "interfere"], ["scatter", "distribute"], ["seek", "pursue"], ["grieve", "sob"], ["consequence", "outcome"], ["defect", "flaw", "shortcoming", "deficiency"], ["hazard", "threat"], ["hardship", "distress", "burden", "strain"], ["obligation", "duty", "commitment"], ["dispute", "controversy", "debate", "conflict"], ["criterion", "guideline", "regulation", "restriction"], ["notion", "concept", "perception"], ["inhabitant", "resident"], ["remedy", "therapy"], ["epidemic", "outbreak"], ["occupation", "profession", "vocation"], ["abundant", "numerous", "massive", "immense", "tremendous", "vast", "considerable", "extensive"], ["apparent", "evident", "explicit", "distinct"], ["crucial", "vital", "indispensable", "integral", "fundamental", "significant", "primary", "principal", "predominant"], ["adequate", "appropriate"], ["brilliant", "magnificent", "gorgeous", "outstanding", "extraordinary", "remarkable", "impressive", "incredible", "eminent", "prominent", "notable"], ["vague", "ambiguous", "obscure"], ["precise", "thorough"], ["authentic", "genuine", "legitimate", "valid"], ["durable", "stable"], ["economical", "efficient", "affordable"], ["harsh", "rigid", "fierce", "intense", "acute", "drastic", "radical", "vigorous", "aggressive", "hostile"], ["modest", "humble", "timid"], ["rational", "logical", "coherent", "plausible", "feasible"], ["mandatory", "compulsory"], ["prosperous", "fertile"], ["prompt", "punctual"], ["subtle", "delicate", "fragile"], ["furthermore", "moreover"], ["nevertheless", "nonetheless"], ["consequently", "hence", "thus", "thereby", "accordingly"], ["afterward", "subsequently"], ["barely", "scarcely"], ["entirely", "altogether", "solely"], ["primarily", "notably"], ["presumably", "seemingly"], ["be apt to do", "be liable to", "be bound to do", "be subject to"], ["put up with", "do without", "make do with"], ["carry out", "carry on"], ["do away with", "get rid of"], ["bring about", "give rise to", "result in"], ["come about", "take place", "break out"], ["in regard to", "in terms of", "in light of"], ["as opposed to", "in contrast to"], ["at any rate", "by all means"], ["look up to", "look forward to"], ["go over", "think over", "look into"], ["put off", "hold back"], ["get over", "get through"], ["figure out", "work out", "make out"]];
+// つづり問題で打ち間違い扱いにせず、打ち直してもらう類義語
+const SAME = [["accomplish", "fulfill"], ["assess", "evaluate"], ["grab", "seize"], ["apparent", "evident"], ["crucial", "vital"], ["authentic", "genuine"], ["mandatory", "compulsory"], ["furthermore", "moreover"], ["nevertheless", "nonetheless"], ["barely", "scarcely"], ["hence", "thus"]];
+// 同じ発音になりやすい語(音声認識の判定で許容)
+const HOMO = {"aisle": ["isle", "i'll"], "cell": ["sell"], "cast": ["caste"], "seek": ["seik"], "stake": ["steak"], "tide": ["tied"], "hence": ["hens"], "bear": ["bare"], "bare": ["bear"], "sigh": ["psi"], "bore": ["boar"], "cease": ["seize"], "seize": ["seas", "sees", "cease"], "council": ["counsel"], "principal": ["principle"], "profit": ["prophet"], "throne": ["thrown"], "wander": ["wonder"]};
+
+/* ---------- 保存 ---------- */
+const KEY = "eiken2_v1";
+const GAP = [0,1,3,7,14,30];            // 習熟レベルごとの復習間隔(日)
+const dayNum = (d=new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset()*6e4) / 864e5);
+let S = {words:{}, log:{}, set:{rate:0.9, voice:"", auto:true, size:10, scope:"rec", pos:"all"}};
+let storageOK = true;
+(function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const d = JSON.parse(raw); S.words = d.words||{}; S.log = d.log||{}; Object.assign(S.set, d.set||{}); }
+  }catch(e){ storageOK = false; }
+})();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ storageOK = false; } }
+
+const status = w => { const r = S.words[w]; return !r ? "new" : r.weak ? "weak" : r.lv >= 4 ? "done" : "learn"; };
+const LABEL = {new:"未学習", weak:"苦手", done:"習得", learn:"学習中"};
+const isDue = w => { const r = S.words[w]; return !!r && r.due <= dayNum(); };
+function grade(w, ok){
+  const t = dayNum(), isNew = !S.words[w];
+  const r = S.words[w] || {lv:0, due:t, weak:false, run:0};
+  if(ok){
+    // 復習日より前の正解ではレベルを上げない(短時間の連続正解で「習得」にしない)
+    if(isNew || r.due <= t){ r.lv = Math.min(5, r.lv+1); r.due = t + GAP[r.lv]; }
+    r.run++; if(r.run >= 2) r.weak = false;
+  }else{ r.lv = 1; r.due = t; r.weak = true; r.run = 0; }
+  S.words[w] = r; touch(); save();
+}
+function touch(){ const t = dayNum(); S.log[t] = (S.log[t]||0) + 1; save(); }
+function streak(){ let d = dayNum(), n = 0; if(!S.log[d]) d--; while(S.log[d]){ n++; d--; } return n; }
+
+/* ---------- 音声 ---------- */
+const TTS = "speechSynthesis" in window;
+let voices = [];
+const score = v => (/en[-_]US/i.test(v.lang)?10:0) + (/natural|neural|premium|enhanced/i.test(v.name)?5:0) + (/google|samantha|aria|jenny/i.test(v.name)?3:0);
+function loadVoices(){
+  voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a,b) => score(b)-score(a));
+  if(page === "settings") renderSettings();
+}
+// 読み上げの状態表示(失敗の理由が画面で分かるようにする)
+const HINT = "消音モード・音量・Bluetoothの接続を確認してください";
+let current = null, watch = 0, noticeTimer = 0;
+function notice(text, bad){
+  const n = document.getElementById("audio");
+  n.textContent = text; n.className = bad ? "bad" : "";
+  clearTimeout(noticeTimer); if(text) noticeTimer = setTimeout(() => { n.textContent = ""; }, 8000);
+}
+// report: テスト再生のときは、成功した場合も結果を表示する
+function speak(text, slow, report){
+  if(!TTS) return notice("このブラウザは読み上げに対応していません。SafariかChromeで開いてください", true);
+  // 何も読んでいないのに cancel() すると、iPhoneで次の読み上げが消えることがある
+  if(current && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  // 声は選ばれたときだけ指定し、それ以外は端末の標準の声に任せる
+  const v = voices.find(v => v.name === S.set.voice);
+  if(v){ u.voice = v; u.lang = v.lang.replace("_","-"); } else u.lang = "en-US";
+  u.rate = slow ? 0.55 : +S.set.rate;
+  current = u; clearTimeout(watch);
+  u.onstart = () => { if(current !== u) return; clearTimeout(watch); notice(report ? "再生を開始しました。聞こえない場合は、" + HINT : ""); };
+  u.onend = () => { if(current === u){ clearTimeout(watch); current = null; } };
+  u.onerror = e => {
+    if(current !== u || e.error === "canceled" || e.error === "interrupted") return;
+    clearTimeout(watch); current = null;
+    notice(`読み上げに失敗しました（${e.error}）。` + (e.error === "not-allowed" ? "🔊ボタンを押してください" : HINT), true);
+  };
+  watch = setTimeout(() => { if(current === u) notice("読み上げが始まりません。" + HINT, true); }, 3000);
+  if(report) notice(`再生を準備中…（英語の声 ${voices.length}件）`);
+  speechSynthesis.resume();
+  speechSynthesis.speak(u);
+}
+// iPhoneは最初の読み上げがタップ操作の中でないと鳴らないため、最初のタップで無音の読み上げを行う
+if(TTS) document.addEventListener("click", () => {
+  const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u);
+}, {capture:true, once:true});
+
+/* ---------- 共通 ---------- */
+const view = document.getElementById("view");
+const $ = s => view.querySelector(s);
+const $$ = s => [...view.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]]; } return a; };
+let page = "home", ses = null, rec = null, timer = 0;
+function stopAudio(){ clearTimeout(timer); clearTimeout(watch); if(TTS && current){ current = null; speechSynthesis.cancel(); } if(rec){ rec.onresult = rec.onerror = rec.onend = null; rec.abort(); rec = null; } }
+const later = (fn, ms=250) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
+function go(p){
+  stopAudio(); ses = null; page = p;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  ({home:renderHome, list:renderList, settings:renderSettings})[p]();
+  window.scrollTo(0,0);
+}
+// 例文中の見出し語(活用形を含む)を強調
+const FORMS = {be:"be|is|am|are|was|were|been|being", bear:"bear|bears|bore", break:"break|breaks|broke|broken", bring:"bring|brings|brought", come:"come|comes|came", take:"take|takes|took|taken", get:"get|gets|got", give:"give|gives|gave|given", go:"go|goes|went|gone", stand:"stand|stands|stood", wear:"wear|wears|wore|worn", pay:"pay|pays|paid", make:"make|makes|made", run:"run|runs|ran", set:"set|sets", put:"put|puts", hold:"hold|holds|held", meet:"meet|meets|met", lay:"lay|lays|laid", catch:"catch|catches|caught", think:"think|thinks|thought", tell:"tell|tells|told", fall:"fall|falls|fell", have:"have|has|had", carry:"carry|carries|carried", die:"die|dies|died|dying", do:"do|does|did|done", speak:"speak|speaks|spoke|spoken"};
+const IRREGULAR = {bear:"bore", cling:"clung", flee:"fled", seek:"sought", shrink:"shrank|shrunk", swear:"swore|sworn", withdraw:"withdrew", bury:"buried", withstand:"withstood", undergo:"underwent", undertake:"undertook", overtake:"overtook"};
+function mark(x){
+  const hit = re => { const s = esc(x.ex), t = s.replace(re, "<mark>$1</mark>"); return t === s ? null : t; };
+  if(x.w.includes(" ")){
+    const [head, ...rest] = x.w.replace(/ do$/,"").split(" ");
+    // be で始まる熟語は I'm などの短縮形があるので、be より後ろを強調する
+    if(head === "be") return hit(new RegExp("\\b(" + rest.join(" ") + ")\\b","i")) || esc(x.ex);
+    const forms = FORMS[head] || head + "(?:s|es|ed|d|ted|ped)?";
+    return hit(new RegExp("\\b((?:" + forms + ") " + rest.join(" ") + ")\\b","i")) || hit(new RegExp("\\b(" + forms + ")\\b","i")) || esc(x.ex);
+  }
+  const stem = x.w.length > 4 ? x.w.replace(/(e|y)$/,"") : x.w;
+  const irr = IRREGULAR[x.w] ? "|" + IRREGULAR[x.w] : "";
+  return hit(new RegExp("\\b(" + stem + "[a-z]*" + irr + ")\\b","i")) || esc(x.ex);
+}
+function detail(x){
+  return `<div class="mean">${esc(x.ja)}</div>
+    <div class="ex"><p class="en">${mark(x)} <button class="icon" data-say="ex" aria-label="例文を聞く">🔊</button></p>
+    <p class="small">${esc(x.exja)}</p></div>`;
+}
+const audioButtons = `<button class="btn" data-say="w">🔊 発音</button><button class="btn sub" data-say="slow">🐢 ゆっくり</button>`;
+function bindSay(x){ $$("[data-say]").forEach(b => b.onclick = () => speak(b.dataset.say==="ex" ? x.ex : x.w, b.dataset.say==="slow")); }
+
+/* ---------- ホーム ---------- */
+const MODES = [
+  ["card","🃏 単語カード","発音と例文でじっくり覚える"],
+  ["en","📝 英語 → 意味","単語の意味を4択で"],
+  ["ja","🔤 意味 → 英語","日本語に合う単語を4択で"],
+  ["listen","👂 聞き取り","音だけで単語を当てる"],
+  ["spell","⌨️ つづり","聞いて、打って覚える"],
+  ["speak","🎤 発音チェック","マイクで通じるか確認"]
+];
+function candidates(){
+  const {scope,pos} = S.set;
+  const base = W.filter(x => pos === "all" || x.pos === pos);
+  if(scope === "all") return shuffle(base);
+  if(scope !== "rec") return shuffle(base.filter(x => status(x.w) === scope));
+  // おすすめ: 苦手 → 復習日が来た語 → 新しい語
+  const due = shuffle(base.filter(x => isDue(x.w))).sort((a,b) => (S.words[b.w].weak - S.words[a.w].weak) || (S.words[a.w].due - S.words[b.w].due));
+  return due.concat(shuffle(base.filter(x => !S.words[x.w])));
+}
+function chips(name, items){
+  return `<div class="chips" role="group">` + items.map(([v,l]) =>
+    `<button data-k="${name}" data-v="${v}" class="${String(S.set[name])===String(v)?"on":""}" aria-pressed="${String(S.set[name])===String(v)}">${l}</button>`).join("") + `</div>`;
+}
+function renderHome(){
+  const c = {new:0,weak:0,done:0,learn:0}; W.forEach(x => c[status(x.w)]++);
+  const due = W.filter(x => isDue(x.w)).length, n = candidates().length;
+  const size = S.set.size === 0 ? n : Math.min(n, S.set.size);
+  view.innerHTML = `
+  <section class="card">
+    <div class="stats">
+      <div><b class="good">${c.done}</b><span>習得</span></div>
+      <div><b class="mid">${c.learn}</b><span>学習中</span></div>
+      <div><b class="bad">${c.weak}</b><span>苦手</span></div>
+      <div><b>${c.new}</b><span>未学習</span></div>
+    </div>
+    <div class="meter" role="img" aria-label="全${W.length}語中 ${c.done}語習得"><i class="m" style="width:${c.done/W.length*100}%"></i><i class="l" style="width:${(c.learn+c.weak)/W.length*100}%"></i></div>
+    <div class="small">全${W.length}語 ・ 今日の復習 ${due}語 ・ 今日の学習 ${S.log[dayNum()]||0}回 ・ 連続 ${streak()}日</div>
+  </section>
+  <h2>出題する単語</h2>
+  ${chips("scope",[["rec","おすすめ"],["weak","苦手"],["new","未学習"],["learn","学習中"],["done","習得"],["all","すべて"]])}
+  ${chips("pos",[["all","全品詞"],["動","動詞"],["名","名詞"],["形","形容詞"],["副","副詞"],["熟","熟語"]])}
+  ${chips("size",[[10,"10問"],[20,"20問"],[50,"50問"],[0,"全部"]])}
+  <h2>学習方法 <span class="small">${n ? `今回は${size}語` : "条件に合う単語がありません。出題する単語を変えてください"}</span></h2>
+  <div class="modes">${MODES.map(([k,t,d]) => `<button data-mode="${k}" ${n?"":"disabled"}><b>${t}</b><span>${d}</span></button>`).join("")}</div>
+  ${!TTS ? `<p class="bad">このブラウザは音声読み上げに対応していません（Chrome / Edge / Safari 推奨）。</p>` : ""}
+  ${!storageOK ? `<p class="bad">学習記録を保存できない設定です。ページを閉じると記録は消えます。</p>` : ""}`;
+  $$("[data-k]").forEach(b => b.onclick = () => {
+    S.set[b.dataset.k] = b.dataset.k === "size" ? +b.dataset.v : b.dataset.v; save(); renderHome();
+  });
+  $$("[data-mode]").forEach(b => b.onclick = () => {
+    let q = candidates(); if(S.set.size) q = q.slice(0, S.set.size);
+    start(b.dataset.mode, q);
+  });
+}
+
+/* ---------- 学習セッション ---------- */
+function start(mode, list){
+  if(!list.length) return;
+  stopAudio(); page = "study";
+  ses = {mode, queue:shuffle(list), i:0, total:list.length, first:new Map(), retried:new Set()};
+  step();
+}
+// 結果の記録。初回の回答だけを成績にし、間違えた語は少し後にもう一度出す
+function record(x, ok){
+  if(!ses.first.has(x.w)){ ses.first.set(x.w, ok); grade(x.w, ok); }
+  else { touch(); }
+  if(!ok && !ses.retried.has(x.w)){ ses.retried.add(x.w); ses.queue.splice(Math.min(ses.queue.length, ses.i+4), 0, x); }
+}
+function next(){ stopAudio(); ses.i++; step(); }
+function step(){
+  if(ses.i >= ses.queue.length) return result();
+  const x = ses.queue[ses.i];
+  const name = MODES.find(m => m[0] === ses.mode)[1];
+  view.innerHTML = `<div class="top"><button class="btn sub" id="quit">✕ 終了</button>
+    <div class="bar"><i style="width:${ses.i/ses.queue.length*100}%"></i></div>
+    <span class="small">${ses.i+1} / ${ses.queue.length}</span></div>
+    <div class="small">${name}${ses.first.has(x.w)?"（もう一度）":""}</div>
+    <section class="card center" id="body"></section>`;
+  $("#quit").onclick = () => ses.first.size ? result() : go("home");
+  ({card:qCard, en:x=>qChoice(x,"en"), ja:x=>qChoice(x,"ja"), listen:x=>qChoice(x,"listen"), spell:qSpell, speak:qSpeak})[ses.mode](x);
+}
+
+function qCard(x){
+  $("#body").innerHTML = `<div class="word">${x.w}</div>
+    <div class="ipa">/${x.ipa}/</div><div class="pos">${x.pos}</div>
+    <div style="margin-top:8px">${audioButtons}</div>
+    <div id="front"><button class="btn sub" id="reveal">意味を見る</button></div>
+    <div id="back" class="hidden">${detail(x)}
+      <div style="margin-top:12px"><button class="btn ng" id="again">まだ（1）</button><button class="btn ok" id="got">覚えた（2）</button></div></div>
+    <p class="small keys">Space: 意味を表示　R: 発音</p>`;
+  bindSay(x);
+  $("#reveal").onclick = () => { $("#front").classList.add("hidden"); $("#back").classList.remove("hidden"); };
+  $("#again").onclick = () => { record(x,false); next(); };
+  $("#got").onclick = () => { record(x,true); next(); };
+  if(S.set.auto) later(() => speak(x.w));
+}
+
+function distractors(x){
+  const bad = new Set(SYN.filter(g => g.includes(x.w)).flat());
+  const parts = x.ja.split("・");
+  const ok = y => y.w !== x.w && !bad.has(y.w) && !y.ja.split("・").some(p => parts.includes(p));
+  const same = shuffle(W.filter(y => y.pos === x.pos && ok(y)));
+  const rest = shuffle(W.filter(y => y.pos !== x.pos && ok(y)));
+  const picked = [], seen = new Set();
+  for(const y of same.concat(rest)){
+    const ps = y.ja.split("・");
+    if(ps.some(p => seen.has(p))) continue;
+    ps.forEach(p => seen.add(p)); picked.push(y);
+    if(picked.length === 3) break;
+  }
+  return picked;
+}
+function qChoice(x, type){
+  const opts = shuffle([x, ...distractors(x)]);
+  const head = type === "en" ? `<div class="word">${x.w}</div><div class="pos">${x.pos}</div><div>${audioButtons}</div>`
+    : type === "ja" ? `<div class="mean">${esc(x.ja)}</div><div class="pos">${x.pos}</div>`
+    : `<p>音声を聞いて、単語を選ぼう</p><div>${audioButtons}</div>`;
+  $("#body").innerHTML = `${head}
+    <div class="opts">${opts.map((o,i) => `<button data-i="${i}"><kbd>${i+1}</kbd><span>${esc(type==="en"?o.ja:o.w)}</span></button>`).join("")}</div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div id="after" class="hidden"></div>`;
+  bindSay(x);
+  $$(".opts button").forEach(b => b.onclick = () => {
+    const picked = opts[+b.dataset.i], ok = picked === x;
+    $$(".opts button").forEach(o => { o.disabled = true; if(opts[+o.dataset.i] === x) o.classList.add("right"); });
+    if(!ok) b.classList.add("wrong");
+    record(x, ok);
+    feedback(x, ok, ok ? "⭕ 正解！" : "❌ 不正解");
+  });
+  if(type === "listen" || (type === "en" && S.set.auto)) later(() => speak(x.w));
+}
+function feedback(x, ok, text){
+  const m = $("#msg"); m.textContent = text; m.className = "msg " + (ok ? "good" : "bad");
+  const a = $("#after"); a.classList.remove("hidden");
+  a.innerHTML = `<div class="word" style="font-size:28px">${x.w}</div><div class="ipa">/${x.ipa}/</div>
+    <div>${audioButtons}</div>${detail(x)}<button class="btn" id="next">次へ（Enter）</button>`;
+  bindSay(x);
+  $("#next").onclick = next;
+  $("#next").focus({preventScroll:true});
+  $("#next").scrollIntoView({block:"nearest"});
+  speak(x.w);
+}
+
+function qSpell(x){
+  $("#body").innerHTML = `<div class="mean">${esc(x.ja)}</div><div class="pos">${x.pos}</div>
+    <div style="margin:8px 0">${audioButtons}</div>
+    <form id="form" autocomplete="off">
+      <input type="text" id="ans" aria-label="英単語を入力" placeholder="英単語を入力" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div><button class="btn" id="submit">答える</button><button type="button" class="btn sub" id="hint">ヒント</button><button type="button" class="btn sub" id="giveup">わからない</button></div>
+    </form>
+    <div class="msg" id="msg" aria-live="polite"></div><div id="after" class="hidden"></div>`;
+  bindSay(x);
+  let hints = 0;
+  const input = $("#ans");
+  // ヒントを使った正解は、成績上は「要復習」にする
+  const finish = ok => {
+    input.disabled = true; $$("#form button").forEach(b => b.disabled = true);
+    record(x, ok && !hints);
+    feedback(x, ok, !ok ? "❌ 正解は " + x.w : hints ? "⭕ 正解（ヒントを使ったので、あとで復習します）" : "⭕ 正解！");
+  };
+  $("#form").onsubmit = e => {
+    e.preventDefault();
+    const a = input.value.trim().toLowerCase().replace(/\s+/g," ");
+    if(!a) return;
+    const want = x.w.toLowerCase();
+    if(a !== want && SAME.some(g => g.includes(a) && g.includes(want))){
+      const m = $("#msg"); m.textContent = "意味は近いです。聞こえた単語を入力してください"; m.className = "msg mid"; input.select(); return;
+    }
+    finish(a === want);
+  };
+  $("#hint").onclick = () => {
+    hints = Math.min(hints+1, x.w.replace(/ /g,"").length-1);
+    let shown = 0;
+    const m = $("#msg"); m.className = "msg mid";
+    m.textContent = [...x.w].map(c => c === " " ? "　" : shown++ < hints ? c : "_").join(" ") + `（${x.w.replace(/ /g,"").length}文字）`;
+    input.focus();
+  };
+  $("#giveup").onclick = () => finish(false);
+  input.focus({preventScroll:true});
+  later(() => speak(x.w));
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function qSpeak(x){
+  $("#body").innerHTML = `<div class="word">${x.w}</div><div class="ipa">/${x.ipa}/</div>
+    <div class="mean" style="font-size:18px">${esc(x.ja)}</div>
+    <div>${audioButtons}</div>
+    <button class="btn ng" id="mic">🎤 話してみる</button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <p class="small">音声認識による簡易判定です。習熟レベルは変わりません。</p>
+    <button class="btn sub" id="next">次へ</button>`;
+  bindSay(x);
+  const msg = (t,c) => { const m = $("#msg"); m.textContent = t; m.className = "msg " + c; };
+  let tried = false;
+  $("#next").onclick = next;
+  if(!SR){ $("#mic").disabled = true; msg("このブラウザは音声認識に非対応です。お手本を聞いて真似しましょう（Chrome / Edge で判定できます）", "mid"); }
+  else $("#mic").onclick = () => {
+    stopAudio();
+    const r = rec = new SR(); r.lang = "en-US"; r.maxAlternatives = 5; r.interimResults = false;
+    let got = false;
+    $("#mic").disabled = true; msg("🎤 聞いています…単語を話してください", "mid");
+    r.onresult = e => {
+      got = true;
+      const alts = [...e.results[0]].map(a => a.transcript.toLowerCase().replace(/[^a-z' -]/g,"").trim());
+      const accept = [x.w.toLowerCase(), ...(HOMO[x.w]||[])];
+      const hit = alts.findIndex(a => accept.includes(a));
+      if(hit === 0) msg("⭕ はっきり通じました！", "good");
+      else if(hit > 0) msg(`△ 惜しい！「${alts[0]}」にも聞こえました`, "mid");
+      else msg(`❌「${alts[0] || "?"}」と聞こえました。お手本を聞いてもう一度`, "bad");
+      if(!tried){ tried = true; ses.first.set(x.w, hit >= 0); touch(); }
+      else if(hit >= 0) ses.first.set(x.w, true);
+    };
+    r.onerror = e => {
+      got = true;
+      const why = {"not-allowed":"マイクの使用を許可してください","no-speech":"声が聞き取れませんでした","audio-capture":"マイクが見つかりません","network":"音声認識にはインターネット接続が必要です"}[e.error];
+      msg(why || "認識できませんでした（" + e.error + "）", "bad");
+    };
+    r.onend = () => { if(!got) msg("声が聞き取れませんでした。もう一度どうぞ", "bad"); const m = $("#mic"); if(m) m.disabled = false; };
+    try{ r.start(); }catch(e){ msg("音声認識を開始できませんでした", "bad"); $("#mic").disabled = false; }
+  };
+  if(S.set.auto) later(() => speak(x.w));
+}
+
+function result(){
+  stopAudio(); page = "result";
+  const done = [...ses.first], good = done.filter(([,ok]) => ok).length;
+  const missed = done.filter(([,ok]) => !ok).map(([w]) => BY.get(w)), mode = ses.mode;
+  const pct = done.length ? Math.round(good/done.length*100) : 0;
+  view.innerHTML = `<section class="card center">
+      <h2>おつかれさまでした</h2>
+      ${done.length ? `<div class="word">${good} / ${done.length}</div><p>${pct}%　${pct===100?"🎉 全問クリア！":pct>=80?"👏 とてもよくできました":pct>=50?"💪 あと少し":"🌱 くり返して覚えよう"}</p>` : `<p>今回は記録がありません。</p>`}
+      ${missed.length ? `<button class="btn" id="retry">間違えた${missed.length}語をもう一度</button>` : ""}
+      <button class="btn sub" id="home">ホームへ</button>
+    </section>
+    ${missed.length ? `<section class="card"><h2>見直し</h2>${missed.map(rowHTML).join("")}</section>` : ""}`;
+  ses = null;
+  if(missed.length) $("#retry").onclick = () => start(mode, missed);
+  $("#home").onclick = () => go("home");
+  bindRows();
+  window.scrollTo(0,0);
+}
+
+/* ---------- 一覧 ---------- */
+function rowHTML(x){
+  const s = status(x.w);
+  return `<div class="row"><button class="icon" data-w="${x.w}" aria-label="${x.w}の発音を聞く">🔊</button>
+    <div class="info"><b>${x.w}</b><span class="ipa" style="font-size:13px">/${x.ipa}/</span>
+      <div>${x.pos}　${esc(x.ja)}</div>
+      <div class="small">${mark(x)}<br>${esc(x.exja)}</div></div>
+    <button class="tag ${s==="done"?"m":s==="learn"?"l":s==="weak"?"w":""}" data-tag="${x.w}" title="タップで状態を変更">${LABEL[s]}</button></div>`;
+}
+function bindRows(){
+  $$("[data-w]").forEach(b => b.onclick = () => speak(b.dataset.w));
+  // タップで 習得 → 苦手 → 未学習 の順に切り替え
+  $$("[data-tag]").forEach(b => b.onclick = () => {
+    const w = b.dataset.tag, s = status(w), t = dayNum();
+    if(s === "done") S.words[w] = {lv:1, due:t, weak:true, run:0};
+    else if(s === "weak") delete S.words[w];
+    else S.words[w] = {lv:4, due:t+GAP[4], weak:false, run:0};
+    save();
+    const n = status(w); b.textContent = LABEL[n]; b.className = "tag " + (n==="done"?"m":n==="weak"?"w":"");
+  });
+}
+let query = "", listFilter = "all";
+function renderList(){
+  view.innerHTML = `<section class="card">
+    <input type="search" id="q" placeholder="英語・日本語で検索" aria-label="単語を検索" value="${esc(query)}">
+    <div class="set"><select id="lf" aria-label="状態で絞り込み">${[["all","すべて"],["new","未学習"],["learn","学習中"],["weak","苦手"],["done","習得"]].map(([v,l]) => `<option value="${v}" ${v===listFilter?"selected":""}>${l}</option>`).join("")}</select>
+    <span class="small" id="count"></span></div>
+    <p class="small">右側のラベルをタップすると「習得 → 苦手 → 未学習」を切り替えられます。</p>
+    <div id="rows"></div></section>`;
+  const draw = () => {
+    const q = query.trim().toLowerCase();
+    const hit = W.filter(x => (listFilter==="all" || status(x.w)===listFilter) && (!q || x.w.toLowerCase().includes(q) || x.ja.includes(q)));
+    $("#count").textContent = hit.length + "語";
+    $("#rows").innerHTML = hit.map(rowHTML).join("") || `<p class="center">該当する単語がありません。</p>`;
+    bindRows();
+  };
+  $("#q").oninput = e => { query = e.target.value; draw(); };
+  $("#lf").onchange = e => { listFilter = e.target.value; draw(); };
+  draw();
+}
+
+/* ---------- 設定 ---------- */
+function renderSettings(){
+  view.innerHTML = `<section class="card"><h2>音声</h2>
+    <div class="set"><label for="voice">声</label><select id="voice"><option value="">端末の標準の声</option>${voices.map(v => `<option ${v.name===S.set.voice?"selected":""} value="${esc(v.name)}">${esc(v.name)}（${esc(v.lang)}）</option>`).join("")}</select></div>
+    <div class="set"><label for="rate">速さ <span id="rv">${(+S.set.rate).toFixed(2)}</span></label><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${S.set.rate}"></div>
+    <div class="set"><label for="auto">問題が出たら自動で読み上げる</label><input type="checkbox" id="auto" ${S.set.auto?"checked":""}></div>
+    <button class="btn" id="test">🔊 テスト再生</button>
+    ${TTS && !voices.length ? `<p class="small">英語の声が見つかりません。端末の設定で英語の音声を追加すると、発音が正確になります。</p>` : ""}
+  </section>
+  <section class="card"><h2>復習のしくみ</h2>
+    <p class="small">正解すると、次の復習が 1日後 → 3日後 → 7日後 → 14日後 → 30日後 と延びます。14日後の段階に達すると「習得」です。間違えた単語は「苦手」になり、2回続けて正解すると外れます。<br>発音記号はアメリカ英語の一般的な形です。読み上げの発音は端末の声によって少し異なります。</p></section>
+  <section class="card"><h2>学習記録</h2><button class="btn ng" id="reset">記録をすべて消す</button></section>`;
+  $("#voice").onchange = e => { S.set.voice = e.target.value; save(); speak("Hello! Let's study English."); };
+  $("#rate").oninput = e => { S.set.rate = +e.target.value; $("#rv").textContent = S.set.rate.toFixed(2); save(); };
+  $("#auto").onchange = e => { S.set.auto = e.target.checked; save(); };
+  $("#test").onclick = () => speak("Practice makes perfect.", false, true);
+  let armed = false;
+  $("#reset").onclick = e => {
+    if(!armed){ armed = true; e.target.textContent = "もう一度押すと消えます（元に戻せません）"; return; }
+    S.words = {}; S.log = {}; save();
+    go("home");
+  };
+}
+
+/* ---------- キーボード操作 ---------- */
+document.addEventListener("keydown", e => {
+  if(page !== "study" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if(e.target.matches("input")) return;
+  const click = s => { const b = $(s); if(b && !b.disabled && b.offsetParent){ b.click(); return true; } return false; };
+  if(/^[1-4]$/.test(e.key)){
+    if(ses.mode === "card") click(e.key === "1" ? "#again" : e.key === "2" ? "#got" : "#none");
+    else click(`.opts button[data-i="${e.key-1}"]`);
+  }else if(e.key.toLowerCase() === "r") click('[data-say="w"]');
+  else if(e.key === " " || e.key === "Enter"){
+    if(e.target.matches("button")) return;      // ボタン上では通常のクリック動作に任せる
+    if(click("#reveal") || click("#next")) e.preventDefault();
+  }
+});
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.p));
+if(TTS){ speechSynthesis.onvoiceschanged = loadVoices; }
+go("home");
+if(TTS) loadVoices();
+</script>
+</body>
+</html>
